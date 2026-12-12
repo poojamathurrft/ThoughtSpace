@@ -8,6 +8,10 @@ import { AuditModule } from './audit/audit.service';
 import { MailModule } from './mail/mail.service';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { NotificationsModule } from './notifications/notifications.service';
+import { ProjectsModule } from './projects/projects.module';
+import { TasksModule } from './tasks/tasks.controller';
+import { JobsModule } from './jobs/jobs.module';
 import { HealthController } from './health/health.controller';
 import { AuthGuard, RolesGuard } from './common/guards';
 
@@ -15,7 +19,7 @@ import { AuthGuard, RolesGuard } from './common/guards';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
-    PrismaModule, AuditModule, MailModule, AuthModule, UsersModule,
+    PrismaModule, AuditModule, MailModule, AuthModule, UsersModule, NotificationsModule, ProjectsModule, TasksModule, JobsModule,
   ],
   controllers: [HealthController],
   providers: [
