@@ -7,6 +7,7 @@ import { fmtDate, hours, inr } from '@/lib/format';
 import { Card, Skeleton } from '@/components/ui/card';
 import { AnimatedNumber } from '@/components/motion';
 import { EmptyState } from '@/components/ui/empty-state';
+import { Peep } from '@/components/peep';
 import { Hand, Squiggle, Washi } from '@/components/decor';
 import { Progress, Status } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
@@ -56,7 +57,7 @@ export default function Dashboard() {
   const QUICK = [{ to: '/team', label: 'Add an intern', icon: UserPlus, tone: 'bg-blush', admin: true }, { to: '/tasks', label: 'Tasks', icon: ListChecks, tone: 'bg-lavender' }, { to: '/calendar', label: 'Calendar', icon: CalendarDays, tone: 'bg-butter' }].filter((x) => !x.admin || admin);
   return (
     <div className="space-y-6">
-      <header><h1 className="font-display text-3xl font-semibold sm:text-4xl">Hello, {user!.name.split(' ')[0]}</h1><Hand className="mt-0.5 block">{GREET[new Date().getDay()]}</Hand><Squiggle className="mt-2 max-w-xs" /></header>
+      <header className="flex items-end justify-between gap-4"><div><h1 className="font-display text-3xl font-semibold sm:text-4xl">Hello, {user!.name.split(' ')[0]}</h1><Hand className="mt-0.5 block">{GREET[new Date().getDay()]}</Hand><Squiggle className="mt-2 max-w-xs" /></div><Peep name={admin ? 'laptop' : 'welcome'} size={108} tone={admin ? 'lavender' : 'blush'} className="hidden sm:inline-flex" /></header>
       <section aria-label="Week at a glance"><WeekStrip /></section>
       <div className="flex flex-wrap gap-2">{QUICK.map(({ to, label, icon: Icon, tone }) => <Link key={to} to={to} className={cn('inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-brand-700 transition-transform hover:-translate-y-0.5', tone)}><Icon size={16} />{label}</Link>)}</div>
       {q.isLoading ? <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-20" />)}</div> : q.data ? (admin ? <Admin d={q.data} /> : <Intern d={q.data} />) : <Card><EmptyState title="Couldn’t load your dashboard" body="Please refresh in a moment." /></Card>}

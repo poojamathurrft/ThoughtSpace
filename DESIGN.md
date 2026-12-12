@@ -8,3 +8,7 @@ Identity: coquette + Korean stationery + pastel planner. Warm vanilla page, pink
 - Motion: Motion lib only, ≤200ms, `MotionConfig reducedMotion="user"`. No ambient/looping animation.
 - Planned custom art (own SVG, no third-party assets yet): Growth Garden, Points Wallet, Ideas scrapbook, reward badges, planner calendar.
 - Libraries: shadcn-style primitives hand-adapted on Radix. Magic UI / Aceternity / Motion Primitives not used yet; any adoption must be restyled to these tokens.
+
+## Illustrations
+Open Peeps (CC0, Pablo Stanley): 8 hand-picked SVGs in `apps/web/src/assets/peeps/`, recoloured to chocolate/cream and svgo-optimised (~13–23 kB each, loaded as separate files, not in the JS bundle). Use via `<Peep name=… />` (`components/peep.tsx`): decorative (`alt=""`) with a soft pastel blob behind. Used on: login, dashboard greeting, empty states only. Licence note: `assets/peeps/LICENSE.md`.
+3dicons (CC0): not yet added — awaiting exported files for rewards/achievements.

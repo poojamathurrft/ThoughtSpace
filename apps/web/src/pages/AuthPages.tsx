@@ -8,13 +8,14 @@ import { useAuth } from '@/auth/auth';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { Bow, Hand, Washi } from '@/components/decor';
+import { Peep } from '@/components/peep';
 
 function Shell({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
     <div className="grid min-h-full place-items-center bg-[radial-gradient(60%_50%_at_50%_0%,var(--color-powder),transparent)] p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center"><div className="flex justify-center"><Bow size={40} /></div><div className="mt-2 font-display text-3xl font-semibold text-brand-700">Thoughtspace</div><Hand className="block">a cozy corner for good work</Hand><h1 className="mt-4 text-lg font-bold">{title}</h1><p className="text-sm text-muted">{sub}</p></div>
-        <div className="relative rounded-[14px] border border-line bg-surface p-6 shadow-soft"><Washi className="-top-2 left-6" /><Washi tone="butter" className="-top-2 right-6 rotate-2" />{children}</div>
+        <div className="relative rounded-[14px] border border-line bg-surface p-6 shadow-soft"><Washi className="-top-2 left-6" /><Washi tone="butter" className="-top-2 right-6 rotate-2" />{children}<Peep name="cafe" size={96} tone="butter" className="pointer-events-none absolute -bottom-3 -right-14 hidden lg:inline-flex" /></div>
       </div>
     </div>
   );
