@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { FormModal, PageHeader, Progress, Status } from '@/components/ui/kit';
 import { AnimatedNumber } from '@/components/motion';
 import { RewardBadge } from '@/components/art';
-import { Heart } from '@/components/decor';
+import { Icon3D } from '@/components/icon3d';
 
 interface Tx { id: string; amount: number; type: string; reason: string; createdAt: string; category?: { name: string } | null; createdBy?: { name: string } }
 interface Reward { id: string; kind: 'REDEEMABLE' | 'ACHIEVEMENT'; name: string; description: string | null; pointCost: number | null; threshold: number | null; isAvailable: boolean }
@@ -35,7 +35,7 @@ function InternWallet() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="relative p-6 md:col-span-1"><Heart className="absolute right-4 top-4" size={18} /><div className="flex items-center gap-2 text-sm font-semibold text-muted"><Wallet size={16} />My points wallet</div>
+        <Card className="relative p-6 md:col-span-1"><Icon3D name="wallet" size={64} className="absolute right-3 top-3" /><div className="flex items-center gap-2 text-sm font-semibold text-muted"><Wallet size={16} />My points wallet</div>
           <div className="mt-2 text-5xl font-bold text-brand-700"><AnimatedNumber value={w.balance} /></div>
           {next ? <div className="mt-3"><Progress value={(w.balance / next.pointCost!) * 100} label="Progress to next reward" /><p className="mt-1 text-xs text-muted">{next.pointCost! - w.balance} points to {next.name}</p></div> : <p className="mt-3 text-xs text-muted">Keep going — every contribution counts.</p>}</Card>
         <Card className="p-5 md:col-span-2"><h2 className="font-display text-lg font-semibold">Recent activity</h2><Ledger rows={w.recent.slice(0, 6)} /></Card>

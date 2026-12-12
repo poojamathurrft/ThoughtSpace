@@ -11,4 +11,4 @@ Identity: coquette + Korean stationery + pastel planner. Warm vanilla page, pink
 
 ## Illustrations
 Open Peeps (CC0, Pablo Stanley): 8 hand-picked SVGs in `apps/web/src/assets/peeps/`, recoloured to chocolate/cream and svgo-optimised (~13–23 kB each, loaded as separate files, not in the JS bundle). Use via `<Peep name=… />` (`components/peep.tsx`): decorative (`alt=""`) with a soft pastel blob behind. Used on: login, dashboard greeting, empty states only. Licence note: `assets/peeps/LICENSE.md`.
-3dicons (CC0): not yet added — awaiting exported files for rewards/achievements.
+3dicons (CC0): 8 icons (trophy, gift, star, medal, heart, flag, coin, wallet) in `apps/web/src/assets/icons3d/`, exported from Figma (Front/Clay set), tinted to the pastel palette, 512px PNG with transparency. Use via `<Icon3D>` / `RewardBadge` (`components/icon3d.tsx`). Used only for achievements, the points wallet and the dashboard points card. The library has no crown/ribbon icon. Licence: `assets/icons3d/LICENSE.md`.

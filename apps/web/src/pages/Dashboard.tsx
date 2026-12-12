@@ -8,6 +8,7 @@ import { Card, Skeleton } from '@/components/ui/card';
 import { AnimatedNumber } from '@/components/motion';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Peep } from '@/components/peep';
+import { Icon3D } from '@/components/icon3d';
 import { Hand, Squiggle, Washi } from '@/components/decor';
 import { Progress, Status } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
@@ -43,7 +44,7 @@ function Intern({ d }: { d: any }) {
   return (<>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Stat i={0} label="Assigned" value={d.tasks.assigned} /><Stat i={1} label="In progress" value={d.tasks.inProgress} /><Stat i={2} label="Completed" value={d.tasks.completed} /><Stat i={3} label="Overdue" value={d.tasks.overdue} tone={d.tasks.overdue ? 'text-danger' : undefined} /></div>
     <div className="grid gap-4 lg:grid-cols-3">
-      <Card className="relative p-5"><Washi tone="blush" className="-top-2 right-6" /><h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Sparkles size={16} />Points wallet</h2><div className="mt-1 text-4xl font-bold text-brand-700"><AnimatedNumber value={d.points.balance} /></div><p className="text-xs text-muted">{d.points.achievements} milestones unlocked · <Link className="underline" to="/points">open wallet</Link></p>
+      <Card className="relative p-5"><Washi tone="blush" className="-top-2 right-6" /><Icon3D name="coin" size={56} className="absolute right-4 top-3" /><h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Sparkles size={16} />Points wallet</h2><div className="mt-1 text-4xl font-bold text-brand-700"><AnimatedNumber value={d.points.balance} /></div><p className="text-xs text-muted">{d.points.achievements} milestones unlocked · <Link className="underline" to="/points">open wallet</Link></p>
         <ul className="mt-2 text-sm">{d.points.recent.map((p: any) => <li key={p.id} className="flex justify-between py-0.5"><span className="truncate pr-2">{p.reason}</span><strong className={p.amount < 0 ? 'text-danger' : 'text-ok'}>{p.amount > 0 ? '+' : ''}{p.amount}</strong></li>)}</ul></Card>
       <Card className="p-5"><h2 className="font-display text-lg font-semibold">Upcoming deadlines</h2>{!d.upcoming.length ? <p className="mt-2 text-sm text-muted">Nothing due soon. Lovely.</p> : <ul className="mt-2 text-sm">{d.upcoming.map((t: any) => <li key={t.id} className="py-0.5"><Link className="underline" to={`/tasks/${t.id}`}>{t.title}</Link> · {fmtDate(t.dueDate)}</li>)}</ul>}<p className="mt-2 text-xs text-muted">Time logged so far: {hours(d.minutesLogged)}</p></Card>
       <Card className="p-5"><h2 className="font-display text-lg font-semibold">Learning goals</h2>{!d.goals.length ? <p className="mt-2 text-sm text-muted">Add a goal in Learning Goals.</p> : <ul className="mt-2 space-y-2 text-sm">{d.goals.map((g: any) => <li key={g.id}>{g.title}<Progress value={g.progress} label={g.title} /></li>)}</ul>}</Card>
