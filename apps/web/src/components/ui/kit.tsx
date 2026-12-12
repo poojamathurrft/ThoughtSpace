@@ -12,7 +12,10 @@ export const PageHeader = ({ title, sub, action }: { title: string; sub?: string
   <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><h1 className="font-display text-3xl font-semibold">{title}</h1>{sub && <p className="text-sm text-muted">{sub}</p>}</div>{action}</div>
 );
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(({ className, ...p }, ref) => (
-  <select ref={ref} className={cn('h-10 w-full rounded-[10px] border border-plum/50 bg-surface px-3 text-sm', className)} {...p} />
+  <span className="relative block w-full">
+    <select ref={ref} className={cn('h-10 w-full appearance-none rounded-[10px] border border-plum/50 bg-surface pl-3 pr-10 text-sm', className)} {...p} />
+    <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-plum" />
+  </span>
 ));
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...p }, ref) => (
   <textarea ref={ref} rows={3} className={cn('w-full rounded-[10px] border border-plum/50 bg-surface px-3 py-2 text-sm', className)} {...p} />

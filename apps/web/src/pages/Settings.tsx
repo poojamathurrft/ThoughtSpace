@@ -1,7 +1,7 @@
+import { auditLabel, fmtDateTime } from '@/lib/audit';
 import { useState } from 'react';
 import { useGet, useAct } from '@/lib/hooks';
 import { api } from '@/lib/api';
-import { fmtDate } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
@@ -25,6 +25,6 @@ export default function Settings() {
           <div><label htmlFor={k} className="block text-sm font-semibold">{l}</label><span className="text-xs text-muted">{h}</span></div><Input id={k} name="v" type="number" min={1} defaultValue={s.data?.[k]} key={s.data?.[k]} className="w-24" /><Button size="sm" variant="secondary">Save</Button></form>))}</div></Card>
       <div className="mb-5 grid gap-4 md:grid-cols-3"><AddRow title="Task categories" items={cats.data} path="/task-categories" invalidate="/task-categories" /><AddRow title="Point reasons" items={pc.data} path="/point-categories" invalidate="/point-categories" /><AddRow title="Expense categories" items={ec.data} path="/reimbursements/categories" invalidate="/reimbursements/categories" />
         <AddRow title="Leave types" items={lt.data} path="/leave/types" invalidate="/leave/types" /><AddRow title="Activity types" items={ac.data} path="/activity-categories" invalidate="/activity-categories" /><AddRow title="Knowledge categories" items={kc.data} path="/knowledge/categories" invalidate="/knowledge/categories" /></div>
-      <Card className="p-4"><h2 className="font-display text-lg font-semibold">Audit history</h2><ul className="mt-2 max-h-80 overflow-y-auto text-sm">{audit.data?.map((a) => <li key={a.id} className="border-b border-line/60 py-1">{fmtDate(a.createdAt)} · {a.actor?.name ?? 'system'} · {a.action}</li>)}</ul></Card></div>
+      <Card className="p-4"><h2 className="font-display text-lg font-semibold">Audit history</h2><ul className="mt-2 max-h-80 overflow-y-auto text-sm">{audit.data?.map((a) => <li key={a.id} className="border-b border-line/60 py-1">{fmtDateTime(a.createdAt)} · {a.actor?.name ?? 'System'} · {auditLabel(a.action)}</li>)}</ul></Card></div>
   );
 }

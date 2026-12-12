@@ -1,3 +1,4 @@
+import { auditLabel, fmtDateTime } from '@/lib/audit';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CalendarDays, ListChecks, UserPlus } from 'lucide-react';
@@ -31,14 +32,14 @@ const Title = ({ children, hue }: { children: React.ReactNode; hue: Hue }) => <h
 function Admin({ d }: { d: any }) {
   return (<>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Stat i={0} label="Team members" value={d.team} hue="magenta" /><Stat i={1} label="In progress" value={d.tasks.inProgress} hue="lime" /><Stat i={2} label="Assigned" value={d.tasks.assigned} hue="turq" /><Stat i={3} label="Completed" value={d.tasks.completed} hue="leaf" />
+      <Stat i={0} label="Interns" value={d.team} hue="magenta" /><Stat i={1} label="In progress" value={d.tasks.inProgress} hue="lime" /><Stat i={2} label="Assigned" value={d.tasks.assigned} hue="turq" /><Stat i={3} label="Completed" value={d.tasks.completed} hue="leaf" />
       <Stat i={4} label="Overdue" value={d.tasks.overdue} hue="coral" tone={d.tasks.overdue ? 'text-danger' : undefined} /><Stat i={5} label="Done this month" value={d.completedThisMonth} hue="leaf" /><Stat i={6} label="To pay (outstanding)" value={inr(d.outstandingPaise)} hue="coral" /><Stat i={7} label="Ideas to review" value={d.approvals.ideas} hue="magenta" /></div>
     <div className="grid gap-4 lg:grid-cols-3">
       <Card className="p-5"><Title hue="coral">Pending approvals</Title><ul className="mt-2 space-y-1 text-sm"><li><Link className="underline" to="/leave">Leave requests</Link>: <strong>{d.approvals.leave}</strong></li><li><Link className="underline" to="/reimbursements">Reimbursements</Link>: <strong>{d.approvals.reimbursements}</strong></li><li>Deadline extensions: <strong>{d.approvals.extensions}</strong></li></ul></Card>
       <Card className="p-5"><Title hue="turq">Upcoming deadlines</Title>{!d.approaching.length ? <p className="mt-2 text-sm text-muted">Nothing due in the next 7 days.</p> : <ul className="mt-2 text-sm">{d.approaching.map((t: any) => <li key={t.id} className="py-0.5"><Link className="underline" to={`/tasks/${t.id}`}>{t.title}</Link> · {fmtDate(t.dueDate)}</li>)}</ul>}</Card>
       <Card className="p-5"><Title hue="lime">Time by project (this month)</Title>{!d.timeByProject.length ? <p className="mt-2 text-sm text-muted">No time logged yet.</p> : <ul className="mt-2 text-sm">{d.timeByProject.map((t: any) => <li key={t.project} className="flex justify-between py-0.5"><span>{t.project}</span><strong>{hours(t.minutes)}</strong></li>)}</ul>}</Card>
       <Card className="p-5"><Title hue="magenta">Recent ideas</Title>{!d.recentIdeas.length ? <p className="mt-2 text-sm text-muted">No ideas yet.</p> : <ul className="mt-2 text-sm">{d.recentIdeas.map((i: any) => <li key={i.id} className="flex items-center gap-2 py-0.5"><Link className="underline" to={`/ideas/${i.id}`}>{i.title}</Link><Status s={i.status} /></li>)}</ul>}</Card>
-      <Card className="p-5 lg:col-span-2"><Title hue="turq">Recent team activity</Title><ul className="mt-2 text-sm">{d.activity.map((a: any) => <li key={a.id} className="py-0.5"><span className="text-muted">{fmtDate(a.createdAt)}</span> · {a.actor?.name ?? 'System'} · {a.action}</li>)}</ul></Card></div>
+      <Card className="p-5 lg:col-span-2"><Title hue="turq">Recent team activity</Title><ul className="mt-2 text-sm">{d.activity.map((a: any) => <li key={a.id} className="py-0.5"><span className="text-muted">{fmtDateTime(a.createdAt)}</span> · {a.actor?.name ?? 'System'} · {auditLabel(a.action)}</li>)}</ul></Card></div>
   </>);
 }
 

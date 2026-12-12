@@ -7,7 +7,7 @@ import { fmtDate } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Card, Skeleton } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { FormModal, PageHeader, Progress, Status } from '@/components/ui/kit';
+import { FormModal, PageHeader, Progress, Select, Status } from '@/components/ui/kit';
 import { AnimatedNumber } from '@/components/motion';
 import { RewardBadge } from '@/components/art';
 import { Icon3D } from '@/components/icon3d';
@@ -67,7 +67,7 @@ function AdminPoints() {
       <div className="flex flex-wrap gap-2"><Button onClick={() => setModal('award')}>Award or deduct points</Button><Button variant="secondary" onClick={() => setModal('reward')}>New reward / milestone</Button></div>
       {!!reds.data?.length && <Card className="p-5"><h2 className="font-display text-lg font-semibold">Redemption requests</h2><ul className="mt-2 text-sm">{reds.data.map((r) => <li key={r.id} className="flex flex-wrap items-center gap-2 py-1">{r.user?.name} wants <strong>{r.reward.name}</strong> ({r.pointsSpent} pts)<Button size="sm" onClick={() => decide.mutate({ id: r.id, status: 'FULFILLED' })}>Fulfil</Button><Button size="sm" variant="secondary" onClick={() => decide.mutate({ id: r.id, status: 'CANCELLED' })}>Cancel & refund</Button></li>)}</ul></Card>}
       <Card className="p-5"><h2 className="font-display text-lg font-semibold">Ledger</h2>
-        <label className="mt-2 block text-sm font-semibold" htmlFor="who">Team member</label><select id="who" value={sel} onChange={(e) => setSel(e.target.value)} className="mt-1 h-10 rounded-[10px] border border-plum/50 bg-surface px-3 text-sm"><option value="">Choose…</option>{interns.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <label className="mt-2 block text-sm font-semibold" htmlFor="who">Team member</label><div className="mt-1 max-w-xs"><Select id="who" value={sel} onChange={(e) => setSel(e.target.value)}><option value="">Choose…</option>{interns.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></div>
         {sel && wallet.data && <p className="mt-3 text-sm">Balance <strong className="text-lg">{wallet.data.balance}</strong> · lifetime awarded {wallet.data.lifetime}</p>}
         {sel && ledger.data && (!ledger.data.length ? <EmptyState title="No transactions" body="Nothing recorded for this person yet." /> : (
           <div className="mt-2 overflow-x-auto"><table className="w-full text-sm"><caption className="sr-only">Ledger</caption><thead><tr className="border-b border-line text-left text-muted"><th className="py-2">Date</th><th>Reason</th><th>Type</th><th className="text-right">Points</th><th /></tr></thead>
