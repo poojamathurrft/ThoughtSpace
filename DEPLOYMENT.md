@@ -2,7 +2,7 @@
 ## Railway Free plan (confirmed from Railway's plan page, Dec 2026)
 - $0/month, **$5 monthly usage credit**; first 30 days trial has higher limits.
 - Services **wake on request** (cold start of a few seconds after idle). The daily-jobs workflow retries to cover this.
-- Up to 1 vCPU / 0.5 GB RAM per service; **0.5 GB volume** (ample for this app's data; receipts live in R2, not Postgres).
+- Up to 1 vCPU / 0.5 GB RAM per service; **0.5 GB volume** (ample for this app's data; receipts live in object storage, not Postgres).
 - Static websites are always on (Railway CDN). No credit card required.
 - Watch the credit in the Railway dashboard. If Postgres + API exceed $5/month, upgrade or reduce usage. Re-check limits at signup; they change.
 
@@ -12,8 +12,8 @@
 3. **First admin** (Railway shell on the API service): `ADMIN_EMAIL=… ADMIN_NAME=Pooja ADMIN_PASSWORD='…' npm run seed:admin -w @rft/api` (roles are created by migrations).
 4. **Frontend**: Railway Website (static) from `apps/web`, build `npm ci && npm run build -w @rft/web`, output `dist`, SPA fallback to `index.html`, env `VITE_API_URL=https://<api-domain>`. Set API `FRONTEND_URL`, `CORS_ORIGINS`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none` (different domains) — or put both under one custom domain and use `lax`.
 5. **Resend**: create account, verify a sending domain, create API key → `RESEND_API_KEY`, set `MAIL_FROM`.
-6. **R2**: create a **private** bucket, an API token with Object Read & Write scoped to it; add a bucket CORS rule allowing `PUT` from the frontend origin with `Content-Type`. Set the four `R2_*` vars.
-7. **GitHub Actions**: add secrets; `daily-jobs.yml` (02:30 UTC) calls `/api/jobs/daily` with retries; `backup.yml` weekly `pg_dump` to a private R2 bucket; `ci.yml` runs all checks.
+6. **Backblaze B2**: create a **private** bucket and an application key scoped to it (read and write). Add a CORS rule allowing `PUT` and `GET` from the frontend origin with `Content-Type`. Set the five `S3_*` vars (endpoint looks like `https://s3.us-west-004.backblazeb2.com`).
+7. **GitHub Actions**: add secrets; `daily-jobs.yml` (02:30 UTC) calls `/api/jobs/daily` with retries; `backup.yml` weekly `pg_dump` to a private B2 bucket; `ci.yml` runs all checks.
 ## Migrations
 `prisma migrate deploy` runs on every API start. Never edit applied migrations; add new ones. Destructive changes need explicit approval.
 ## Backup & restore

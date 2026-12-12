@@ -10,7 +10,7 @@ ADMIN_EMAIL=you@example.com ADMIN_NAME=Pooja ADMIN_PASSWORD='long-password' npm 
 npm run start:dev                           # API  → http://localhost:3000/api  (docs: /api/docs)
 cd ../web && npm run dev                    # Web  → http://localhost:5173 (proxies /api)
 ```
-Without `RESEND_API_KEY` emails are logged and skipped (invite links then must be re-sent after configuring). Without R2 vars, uploads return 503.
+Without `RESEND_API_KEY` emails are logged and skipped (invite links then must be re-sent after configuring). Without S3_* vars, uploads return 503.
 
 ## Checks
 ```bash

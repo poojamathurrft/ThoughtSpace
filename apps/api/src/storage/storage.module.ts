@@ -16,13 +16,13 @@ export const PURPOSES = {
 } as const;
 export type Purpose = keyof typeof PURPOSES;
 
-/** Private R2 bucket access via short-lived signed URLs. Credentials never leave the backend. */
+/** Private S3-compatible bucket access (Backblaze B2) via short-lived signed URLs. Credentials never leave the backend. */
 @Injectable()
 export class StorageService {
   private client?: S3Client; private bucket?: string;
   constructor(cfg: ConfigService<Env, true>) {
-    const id = cfg.get('R2_ACCOUNT_ID', { infer: true }); const key = cfg.get('R2_ACCESS_KEY_ID', { infer: true }); const secret = cfg.get('R2_SECRET_ACCESS_KEY', { infer: true }); this.bucket = cfg.get('R2_BUCKET', { infer: true });
-    if (id && key && secret && this.bucket) this.client = new S3Client({ region: 'auto', endpoint: `https://${id}.r2.cloudflarestorage.com`, credentials: { accessKeyId: key, secretAccessKey: secret } });
+    const endpoint = cfg.get('S3_ENDPOINT', { infer: true }); const key = cfg.get('S3_ACCESS_KEY_ID', { infer: true }); const secret = cfg.get('S3_SECRET_ACCESS_KEY', { infer: true }); this.bucket = cfg.get('S3_BUCKET', { infer: true });
+    if (endpoint && key && secret && this.bucket) this.client = new S3Client({ region: cfg.get('S3_REGION', { infer: true }), endpoint, credentials: { accessKeyId: key, secretAccessKey: secret }, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' });
   }
   get enabled() { return !!this.client; }
   private c() { if (!this.client) throw new ServiceUnavailableException('File storage is not configured'); return this.client; }
