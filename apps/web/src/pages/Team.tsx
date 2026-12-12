@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { UserPlus } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
+import { useAuth } from '@/auth/auth';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, Skeleton } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
@@ -29,7 +30,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
 }
 
 export default function Team() {
-  const qc = useQueryClient(); const [open, setOpen] = useState(false);
+  const qc = useQueryClient(); const [open, setOpen] = useState(false); const { user: me } = useAuth();
   const q = useQuery({ queryKey: ['users'], queryFn: () => api<Member[]>('/users?includeInactive=true') });
   const toggle = useMutation({ mutationFn: (u: Member) => api(`/users/${u.id}/${u.isActive ? 'deactivate' : 'reactivate'}`, { method: 'POST' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }) });
   return (
@@ -44,7 +45,7 @@ export default function Team() {
             <li key={u.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1"><div className="truncate font-medium">{u.name}</div><div className="truncate text-sm text-muted">{u.email}</div></div>
               <Badge>{u.role.name}</Badge><Badge tone={u.isActive ? 'ok' : 'danger'}>{u.isActive ? 'Active' : 'Deactivated'}</Badge>
-              {u.role.key !== 'ADMIN' && <Button variant="secondary" size="sm" disabled={toggle.isPending} onClick={() => toggle.mutate(u)}>{u.isActive ? 'Deactivate' : 'Reactivate'}</Button>}
+              {u.id !== me?.id && <Button variant="secondary" size="sm" disabled={toggle.isPending} onClick={() => toggle.mutate(u)}>{u.isActive ? 'Deactivate' : 'Reactivate'}</Button>}
             </li>))}</ul>}
       </Card>
       <Modal open={open} onOpenChange={setOpen} title="Add intern" description="An invite email lets them set their own password."><InviteForm onDone={() => setOpen(false)} /></Modal>

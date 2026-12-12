@@ -62,7 +62,8 @@ export class UsersService {
   /** Deactivation keeps all history; bumps tokenVersion so existing sessions die immediately. */
   async setActive(actorId: string, id: string, active: boolean) {
     if (!active && actorId === id) throw new BadRequestException('You cannot deactivate yourself');
-    await this.get(id);
+    const target = await this.get(id);
+    if (!active && target.role.key === 'ADMIN' && (await this.prisma.user.count({ where: { isActive: true, role: { key: 'ADMIN' }, id: { not: id } } })) === 0) throw new BadRequestException('Keep at least one active administrator');
     await this.prisma.user.update({
       where: { id },
       data: active
