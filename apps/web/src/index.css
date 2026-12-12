@@ -34,6 +34,29 @@
   --color-warn: #7a5a10;
   --color-ok: #2f6b45;
 
+
+  /* Room for Thought logo colours (sampled from signage; swap if the artwork differs). soft = tint for chips/cards, wash = large surfaces, ink = text-safe (≥6:1 on soft) */
+  --color-coral: #d98262;
+  --color-coral-soft: #f7dfd2;
+  --color-coral-wash: #fbede3;
+  --color-coral-ink: #754635;
+  --color-lime: #d3d65b;
+  --color-lime-soft: #f5f1d0;
+  --color-lime-wash: #fbf6e2;
+  --color-lime-ink: #595a26;
+  --color-turq: #39adc4;
+  --color-turq-soft: #d3e8e7;
+  --color-turq-wash: #ebf1ec;
+  --color-turq-ink: #1e5a66;
+  --color-leaf: #55a66a;
+  --color-leaf-soft: #dae7d3;
+  --color-leaf-wash: #eef1e4;
+  --color-leaf-ink: #2e5a39;
+  --color-magenta: #b04491;
+  --color-magenta-soft: #eed1dc;
+  --color-magenta-wash: #f7e7e7;
+  --color-magenta-ink: #7b3066;
+
   --radius-card: 14px;
   --shadow-soft: 0 1px 2px rgba(120, 98, 127, .06), 0 6px 18px -8px rgba(200, 143, 167, .25);
 }

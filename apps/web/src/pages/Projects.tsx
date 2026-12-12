@@ -1,3 +1,4 @@
+import { HUE_CLASS, hueFor } from '@/lib/brand';
 import { useState } from 'react';
 import { FolderKanban, Plus } from 'lucide-react';
 import { useGet, useAct } from '@/lib/hooks';
@@ -21,7 +22,7 @@ export default function Projects() {
       <PageHeader title="Projects" sub="Ventures and initiatives, with their teams and tasks." action={admin && <Button onClick={() => setOpen(true)}><Plus size={16} />New project</Button>} />
       {q.isLoading ? <Skeleton className="h-32" /> : !q.data?.length ? <Card><EmptyState title="No projects yet" body={admin ? 'Create a project to group tasks, time and ideas.' : 'You haven’t been added to a project yet.'} /></Card> : (
         <div className="grid gap-4 md:grid-cols-2">{q.data.map((p) => (
-          <Card key={p.id} className="p-5"><div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2"><FolderKanban size={18} className="text-plum" /><h2 className="font-display text-xl font-semibold">{p.name}</h2></div><Status s={p.status} /></div>
+          <Card key={p.id} className={`border-t-4 p-5 ${HUE_CLASS[hueFor(p.name)].edge}`}><div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2"><FolderKanban size={18} className={HUE_CLASS[hueFor(p.name)].ink} /><h2 className="font-display text-xl font-semibold">{p.name}</h2></div><Status s={p.status} /></div>
             {p.entity && <p className="text-xs uppercase tracking-wide text-muted">{p.entity.name}</p>}
             {p.description && <p className="mt-2 text-sm">{p.description}</p>}
             <p className="mt-2 text-sm text-muted">{fmtDate(p.startDate)} → {fmtDate(p.endDate)} · {p._count.tasks} tasks · owner {p.owner.name}</p>

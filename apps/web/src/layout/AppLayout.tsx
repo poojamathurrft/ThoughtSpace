@@ -8,13 +8,14 @@ import { navFor } from './nav';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Bow } from '@/components/decor';
+import { BrandMark } from '@/components/brandmark';
 import BellMenu from './Bell';
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-1 overflow-y-auto p-3">
-      <div className="flex items-center gap-2 px-3 pb-4 pt-2"><Bow /><div><div className="font-display text-xl font-semibold leading-none text-brand-700">Thoughtspace</div><div className="mt-1 text-[11px] uppercase tracking-wider text-muted">Room for Thought</div></div></div>
+      <div className="flex items-center gap-2 px-3 pb-4 pt-2"><Bow /><div><div className="font-display text-xl font-semibold leading-none text-brand-700">Thoughtspace</div><div className="mt-1 text-[11px] uppercase tracking-wider text-muted">Room for Thought</div><BrandMark size={9} className="mt-1.5" /></div></div>
       {navFor(user!.role).map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={to} end={to === '/'} onClick={onNavigate}
           className={({ isActive }) => cn('relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm text-muted transition-colors hover:bg-powder hover:text-ink', isActive && 'font-semibold text-brand-700')}>

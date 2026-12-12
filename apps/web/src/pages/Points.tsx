@@ -35,14 +35,14 @@ function InternWallet() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="relative p-6 md:col-span-1"><Icon3D name="wallet" size={64} className="absolute right-3 top-3" /><div className="flex items-center gap-2 text-sm font-semibold text-muted"><Wallet size={16} />My points wallet</div>
+        <Card className="relative border-t-4 border-t-coral bg-gradient-to-br from-lime-wash via-butter to-coral-wash p-6 md:col-span-1"><Icon3D name="wallet" size={64} className="absolute right-3 top-3" /><div className="flex items-center gap-2 text-sm font-semibold text-muted"><Wallet size={16} />My points wallet</div>
           <div className="mt-2 text-5xl font-bold text-brand-700"><AnimatedNumber value={w.balance} /></div>
-          {next ? <div className="mt-3"><Progress value={(w.balance / next.pointCost!) * 100} label="Progress to next reward" /><p className="mt-1 text-xs text-muted">{next.pointCost! - w.balance} points to {next.name}</p></div> : <p className="mt-3 text-xs text-muted">Keep going — every contribution counts.</p>}</Card>
+          {next ? <div className="mt-3"><Progress hue="coral" value={(w.balance / next.pointCost!) * 100} label="Progress to next reward" /><p className="mt-1 text-xs text-muted">{next.pointCost! - w.balance} points to {next.name}</p></div> : <p className="mt-3 text-xs text-muted">Keep going — every contribution counts.</p>}</Card>
         <Card className="p-5 md:col-span-2"><h2 className="font-display text-lg font-semibold">Recent activity</h2><Ledger rows={w.recent.slice(0, 6)} /></Card>
       </div>
-      <Card className="p-5"><h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold"><Gift size={18} />Rewards</h2>
+      <Card className="p-5"><h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold"><Gift size={18} className="text-magenta" />Rewards</h2>
         {!redeemable.length ? <p className="text-sm text-muted">No rewards are available right now.</p> : <ul className="grid gap-3 sm:grid-cols-2">{redeemable.map((r) => (
-          <li key={r.id} className="flex items-center justify-between gap-3 rounded-[12px] border border-line p-3"><div><div className="font-semibold">{r.name}</div><div className="text-sm text-muted">{r.description}</div><div className="text-sm font-bold text-brand-700">{r.pointCost} points</div></div>
+          <li key={r.id} className="flex items-center justify-between gap-3 rounded-[12px] border border-magenta/20 bg-magenta-wash p-3"><div><div className="font-semibold">{r.name}</div><div className="text-sm text-muted">{r.description}</div><div className="text-sm font-bold text-brand-700">{r.pointCost} points</div></div>
             <Button size="sm" disabled={w.balance < r.pointCost! || redeem.isPending} onClick={() => redeem.mutate(r.id)}>Redeem</Button></li>))}</ul>}</Card>
       <Card className="p-5"><h2 className="mb-3 font-display text-lg font-semibold">Milestones</h2>
         {!achievements.length ? <p className="text-sm text-muted">Pooja hasn’t set milestones yet.</p> : <div className="flex flex-wrap gap-4">{achievements.map((a) => <div key={a.id} className="flex flex-col items-center"><RewardBadge name={a.name} locked={!unlocked.has(a.id)} /><span className="text-xs text-muted">{unlocked.has(a.id) ? 'Unlocked' : `${a.threshold} pts`}</span></div>)}</div>}</Card>

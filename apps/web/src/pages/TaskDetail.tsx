@@ -56,7 +56,7 @@ export default function TaskDetail() {
       <section aria-label="Assignees" className="grid gap-3 sm:grid-cols-2">
         {t.assignments.filter((a) => a.status !== 'CANCELLED').map((a) => (
           <Card key={a.userId} className="p-4"><div className="flex items-center justify-between"><span className="font-semibold">{a.user.name}</span><motion.span key={a.status} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><Status s={a.status} /></motion.span></div>
-            <div className="mt-2"><Progress value={a.progress} label={`${a.user.name} progress`} /></div>
+            <div className="mt-2"><Progress hue="turq" value={a.progress} label={`${a.user.name} progress`} /></div>
             {a.userId === user!.id && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Select aria-label="My status" className="w-40" value={a.status} onChange={(e) => setProg.mutate({ status: e.target.value })}>{['ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD'].map((s) => <option key={s} value={s}>{label(s)}</option>)}</Select>

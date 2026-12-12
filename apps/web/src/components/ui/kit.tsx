@@ -1,6 +1,7 @@
 import { forwardRef, useState, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
+import { HUE_CLASS, type Hue } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 import { Badge } from './card';
 import { Button } from './button';
@@ -16,9 +17,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...p }, ref) => (
   <textarea ref={ref} rows={3} className={cn('w-full rounded-[10px] border border-plum/50 bg-surface px-3 py-2 text-sm', className)} {...p} />
 ));
-export const Progress = ({ value, label }: { value: number; label?: string }) => (
+export const Progress = ({ value, label, hue }: { value: number; label?: string; hue?: Hue }) => (
   <div role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? 'Progress'} className="h-2 w-full overflow-hidden rounded-full bg-blush/60">
-    <motion.div className="h-full rounded-full bg-plum" initial={false} animate={{ width: `${Math.min(100, Math.max(0, value))}%` }} transition={{ duration: 0.4 }} />
+    <motion.div className={cn('h-full rounded-full', hue ? HUE_CLASS[hue].bar : 'bg-plum')} initial={false} animate={{ width: `${Math.min(100, Math.max(0, value))}%` }} transition={{ duration: 0.4 }} />
   </div>
 );
 const TONES: Record<string, 'neutral' | 'ok' | 'warn' | 'danger'> = { COMPLETED: 'ok', PAID: 'ok', APPROVED: 'ok', ACCEPTED: 'ok', IMPLEMENTED: 'ok', FULFILLED: 'ok', PUBLISHED: 'ok', ACTIVE: 'ok',

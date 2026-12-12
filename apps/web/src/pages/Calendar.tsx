@@ -13,7 +13,7 @@ interface Item { type: 'task' | 'leave' | 'event' | 'milestone'; id: string; tit
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 864e5);
 // Distinct shapes/labels as well as colours, so colour is never the only signal.
-const STYLE: Record<Item['type'], { cls: string; tag: string }> = { task: { cls: 'bg-lavender text-brand-700', tag: 'Due' }, leave: { cls: 'bg-sage text-ok', tag: 'Leave' }, event: { cls: 'bg-butter text-warn', tag: 'Event' }, milestone: { cls: 'bg-blush text-accent', tag: 'Milestone' } };
+const STYLE: Record<Item['type'], { cls: string; tag: string }> = { task: { cls: 'bg-turq-soft text-turq-ink', tag: 'Due' }, leave: { cls: 'bg-coral-soft text-coral-ink', tag: 'Leave' }, event: { cls: 'bg-magenta-soft text-magenta-ink', tag: 'Event' }, milestone: { cls: 'bg-lime-soft text-lime-ink', tag: 'Milestone' } };
 
 export default function Calendar() {
   const { user } = useAuth(); const admin = user!.role === 'ADMIN'; const [anchor, setAnchor] = useState(() => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); }); const [view, setView] = useState<'month' | 'week'>('month'); const [m, setM] = useState(false);

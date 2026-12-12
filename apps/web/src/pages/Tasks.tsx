@@ -6,7 +6,8 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/auth/auth';
 import { fmtDate, label } from '@/lib/format';
 import { Button } from '@/components/ui/button';
-import { Card, Skeleton } from '@/components/ui/card';
+import { Badge, Card, Skeleton } from '@/components/ui/card';
+import { HUE_CLASS, hueFor } from '@/lib/brand';
 import { EmptyState, ErrorState } from '@/components/ui/empty-state';
 import { FormModal, PageHeader, Progress, Status } from '@/components/ui/kit';
 
@@ -25,7 +26,7 @@ export function TaskList({ rows }: { rows: TaskRow[] }) {
           <li key={t.id}><Link to={`/tasks/${t.id}`} className="block rounded-lg p-4 transition-colors hover:bg-powder/60">
             <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{t.title}</span><Status s={t.status} />{t.isProposed && <Status s="PENDING" />}{overdue && <span className="text-xs font-semibold text-danger">Overdue</span>}</div>
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-              <span>Due {fmtDate(t.dueDate)}</span>{t.project && <span>{t.project.name}</span>}{t.category && <span>{t.category.name}</span>}<span>{label(t.priority)} priority</span>
+              <span>Due {fmtDate(t.dueDate)}</span>{t.project && <span className="inline-flex items-center gap-1"><span aria-hidden className={`h-2 w-2 rounded-full ${HUE_CLASS[hueFor(t.project.name)].dot}`} />{t.project.name}</span>}{t.category && <Badge tone={hueFor(t.category.name)}>{t.category.name}</Badge>}<span>{label(t.priority)} priority</span>
               {t.assignments.length > 0 && <span>{t.assignments.map((a) => a.user.name).join(', ')}</span>}
             </div>
             <div className="mt-2 max-w-xs"><Progress value={avg} label={`${t.title} progress`} /></div>
