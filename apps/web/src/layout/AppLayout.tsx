@@ -8,6 +8,7 @@ import { navFor } from './nav';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Bow } from '@/components/decor';
+import BellMenu from './Bell';
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
@@ -42,9 +43,9 @@ export default function AppLayout() {
         </>)}
       </AnimatePresence>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-line bg-paper/90 px-4 backdrop-blur">
+        <header className="flex h-14 items-center gap-2 border-b border-line bg-paper/90 px-4 backdrop-blur">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={18} /></Button>
-          <div className="lg:flex-1" />
+          <div className="flex-1" /><BellMenu />
           <DM.Root>
             <DM.Trigger className="flex items-center gap-2 rounded-full px-2 py-1.5 text-sm hover:bg-powder">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-plum text-xs font-semibold text-white ring-2 ring-blush">{user!.name.slice(0, 1).toUpperCase()}</span>
