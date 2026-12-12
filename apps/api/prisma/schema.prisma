@@ -1,0 +1,917 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────── Enums ─────────
+enum RoleKey {
+  ADMIN
+  INTERN
+  EMPLOYEE
+  FREELANCER
+  COLLABORATOR
+}
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+enum TaskStatus {
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+}
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  CUSTOM
+}
+enum ExtensionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+enum PointTxType {
+  AWARD
+  DEDUCTION
+  REVERSAL
+  ADJUSTMENT
+  REDEMPTION
+}
+enum RedemptionStatus {
+  REQUESTED
+  FULFILLED
+  CANCELLED
+}
+enum RewardKind {
+  REDEEMABLE
+  ACHIEVEMENT
+}
+enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  DROPPED
+}
+enum ActivityStatus {
+  PROPOSED
+  PLANNED
+  COMPLETED
+  CANCELLED
+}
+enum IdeaStatus {
+  SUBMITTED
+  UNDER_CONSIDERATION
+  ACCEPTED
+  REJECTED
+  IMPLEMENTED
+}
+enum FeedbackType {
+  DEVELOPMENTAL
+  FORMAL_EVALUATION
+}
+enum FeedbackVisibility {
+  DRAFT
+  PUBLISHED
+}
+enum ReimbursementStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  PAID
+}
+enum PaymentMethod {
+  CASH
+  UPI
+}
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+enum ResourceKind {
+  FILE
+  LINK
+}
+enum AssessmentStatus {
+  DRAFT
+  PUBLISHED
+}
+enum JobRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+// ───────── Identity ─────────
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         RoleKey  @unique
+  name        String
+  description String?
+  users       User[]
+}
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  email         String    @unique
+  passwordHash  String?
+  name          String
+  phone         String?
+  avatarKey     String?
+  roleId        String    @db.Uuid
+  role          Role      @relation(fields: [roleId], references: [id])
+  isActive      Boolean   @default(true)
+  deactivatedAt DateTime? @db.Timestamptz
+  tokenVersion  Int       @default(0)
+  lastLoginAt   DateTime? @db.Timestamptz
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @db.Timestamptz
+
+  internProfile    InternProfile?
+  authTokens       AuthToken[]
+  projectsOwned    Project[]            @relation("ProjectOwner")
+  memberships      ProjectMember[]
+  tasksCreated     Task[]               @relation("TaskCreator")
+  assignments      TaskAssignment[]
+  comments         TaskComment[]
+  timeEntries      TimeEntry[]
+  extensionReqs    DeadlineExtensionRequest[] @relation("ExtRequester")
+  extensionDecided DeadlineExtensionRequest[] @relation("ExtDecider")
+  pointTx          PointTransaction[]   @relation("PointIntern")
+  pointTxByAdmin   PointTransaction[]   @relation("PointAdmin")
+  redemptions      RewardRedemption[]
+  achievements     UserAchievement[]
+  learningGoals    LearningGoal[]
+  activities       LearningActivity[]
+  assessments      GrowthAssessment[]   @relation("AssessmentIntern")
+  assessmentsBy    GrowthAssessment[]   @relation("AssessmentAuthor")
+  ideas            Idea[]
+  ideaComments     IdeaComment[]
+  ideaContribs     IdeaContributor[]
+  feedback         FeedbackEntry[]      @relation("FeedbackIntern")
+  feedbackAuthored FeedbackEntry[]      @relation("FeedbackAuthor")
+  feedbackResp     FeedbackResponse[]
+  adminNotes       PrivateAdminNote[]   @relation("NoteIntern")
+  adminNotesBy     PrivateAdminNote[]   @relation("NoteAuthor")
+  reimbursements   ReimbursementRequest[] @relation("ReimbRequester")
+  reimbDecided     ReimbursementRequest[] @relation("ReimbDecider")
+  reimbPayments    ReimbursementPayment[]
+  leaveRequests    LeaveRequest[]       @relation("LeaveRequester")
+  leaveDecided     LeaveRequest[]       @relation("LeaveDecider")
+  announcements    Announcement[]
+  notifications    Notification[]
+  calendarEvents   CalendarEvent[]
+  resources        KnowledgeResource[]
+  auditLogs        AuditLog[]
+  statusChanges    TaskStatusHistory[]
+
+  @@index([isActive])
+  @@index([roleId])
+}
+
+model InternProfile {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @unique @db.Uuid
+  user           User      @relation(fields: [userId], references: [id])
+  startDate      DateTime  @db.Date
+  endDate        DateTime? @db.Date
+  college        String?
+  bio            String?
+  upiId          String?
+  finalAssessment String?
+  createdAt      DateTime  @default(now()) @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @db.Timestamptz
+}
+
+model AuthToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id])
+  purpose   String    // INVITE | PASSWORD_RESET
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz
+  usedAt    DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+
+  @@index([userId, purpose])
+}
+
+// ───────── Projects ─────────
+model BusinessEntity {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @unique
+  description String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  projects    Project[]
+}
+
+model Project {
+  id          String         @id @default(uuid()) @db.Uuid
+  entityId    String?        @db.Uuid
+  entity      BusinessEntity? @relation(fields: [entityId], references: [id])
+  name        String
+  description String?
+  status      ProjectStatus  @default(ACTIVE)
+  startDate   DateTime?      @db.Date
+  endDate     DateTime?      @db.Date
+  ownerId     String         @db.Uuid
+  owner       User           @relation("ProjectOwner", fields: [ownerId], references: [id])
+  archivedAt  DateTime?      @db.Timestamptz
+  createdAt   DateTime       @default(now()) @db.Timestamptz
+  updatedAt   DateTime       @updatedAt @db.Timestamptz
+
+  members       ProjectMember[]
+  tasks         Task[]
+  timeEntries   TimeEntry[]
+  ideas         Idea[]
+  activities    LearningActivity[]
+  reimbursements ReimbursementRequest[]
+  resources     KnowledgeResource[]
+  events        CalendarEvent[]
+
+  @@index([status])
+  @@index([entityId])
+}
+
+model ProjectMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @db.Uuid
+  project   Project  @relation(fields: [projectId], references: [id])
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  roleLabel String?
+  joinedAt  DateTime @default(now()) @db.Timestamptz
+  leftAt    DateTime? @db.Timestamptz
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+// ───────── Tasks ─────────
+model TaskCategory {
+  id        String  @id @default(uuid()) @db.Uuid
+  name      String  @unique
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+  tasks     Task[]
+}
+
+model RecurrenceRule {
+  id          String              @id @default(uuid()) @db.Uuid
+  frequency   RecurrenceFrequency
+  interval    Int                 @default(1)
+  daysOfWeek  Int[]               // 0=Sun..6=Sat
+  dayOfMonth  Int?
+  startsOn    DateTime            @db.Date
+  endsOn      DateTime?           @db.Date
+  isActive    Boolean             @default(true)
+  lastGeneratedFor DateTime?      @db.Date
+  createdAt   DateTime            @default(now()) @db.Timestamptz
+  templateTask Task?              @relation("RuleTemplate")
+}
+
+model Task {
+  id             String       @id @default(uuid()) @db.Uuid
+  title          String
+  description    String?
+  categoryId     String?      @db.Uuid
+  category       TaskCategory? @relation(fields: [categoryId], references: [id])
+  projectId      String?      @db.Uuid
+  project        Project?     @relation(fields: [projectId], references: [id])
+  priority       TaskPriority @default(MEDIUM)
+  status         TaskStatus   @default(ASSIGNED)
+  startDate      DateTime?    @db.Date
+  dueDate        DateTime?    @db.Date
+  estimatedMinutes Int?
+  parentId       String?      @db.Uuid
+  parent         Task?        @relation("Subtasks", fields: [parentId], references: [id])
+  subtasks       Task[]       @relation("Subtasks")
+  isProposed     Boolean      @default(false) // intern-proposed, awaiting admin acceptance
+  isTeamShared   Boolean      @default(false)
+  createdById    String       @db.Uuid
+  createdBy      User         @relation("TaskCreator", fields: [createdById], references: [id])
+  recurrenceRuleId String?    @unique @db.Uuid
+  recurrenceRule RecurrenceRule? @relation("RuleTemplate", fields: [recurrenceRuleId], references: [id])
+  generatedFromId String?     @db.Uuid
+  generatedFor   DateTime?    @db.Date
+  archivedAt     DateTime?    @db.Timestamptz
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @db.Timestamptz
+
+  assignments    TaskAssignment[]
+  comments       TaskComment[]
+  history        TaskStatusHistory[]
+  timeEntries    TimeEntry[]
+  extensionReqs  DeadlineExtensionRequest[]
+  pointTx        PointTransaction[]
+
+  // idempotency for recurring generation
+  @@unique([generatedFromId, generatedFor])
+  @@index([projectId])
+  @@index([dueDate])
+  @@index([status])
+  @@index([parentId])
+}
+
+model TaskAssignment {
+  id          String     @id @default(uuid()) @db.Uuid
+  taskId      String     @db.Uuid
+  task        Task       @relation(fields: [taskId], references: [id])
+  userId      String     @db.Uuid
+  user        User       @relation(fields: [userId], references: [id])
+  status      TaskStatus @default(ASSIGNED)
+  progress    Int        @default(0)
+  startedAt   DateTime?  @db.Timestamptz
+  completedAt DateTime?  @db.Timestamptz
+  createdAt   DateTime   @default(now()) @db.Timestamptz
+  updatedAt   DateTime   @updatedAt @db.Timestamptz
+  timeEntries TimeEntry[]
+  history     TaskStatusHistory[]
+
+  @@unique([taskId, userId])
+  @@index([userId, status])
+}
+
+model TaskComment {
+  id        String    @id @default(uuid()) @db.Uuid
+  taskId    String    @db.Uuid
+  task      Task      @relation(fields: [taskId], references: [id])
+  authorId  String    @db.Uuid
+  author    User      @relation(fields: [authorId], references: [id])
+  parentId  String?   @db.Uuid
+  parent    TaskComment? @relation("Replies", fields: [parentId], references: [id])
+  replies   TaskComment[] @relation("Replies")
+  body      String
+  editedAt  DateTime? @db.Timestamptz
+  deletedAt DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  edits     TaskCommentEdit[]
+
+  @@index([taskId, createdAt])
+}
+
+model TaskCommentEdit {
+  id         String      @id @default(uuid()) @db.Uuid
+  commentId  String      @db.Uuid
+  comment    TaskComment @relation(fields: [commentId], references: [id])
+  previousBody String
+  editedAt   DateTime    @default(now()) @db.Timestamptz
+}
+
+model TaskStatusHistory {
+  id           String      @id @default(uuid()) @db.Uuid
+  taskId       String      @db.Uuid
+  task         Task        @relation(fields: [taskId], references: [id])
+  assignmentId String?     @db.Uuid
+  assignment   TaskAssignment? @relation(fields: [assignmentId], references: [id])
+  fromStatus   TaskStatus?
+  toStatus     TaskStatus
+  changedById  String      @db.Uuid
+  changedBy    User        @relation(fields: [changedById], references: [id])
+  createdAt    DateTime    @default(now()) @db.Timestamptz
+
+  @@index([taskId, createdAt])
+}
+
+model DeadlineExtensionRequest {
+  id           String          @id @default(uuid()) @db.Uuid
+  taskId       String          @db.Uuid
+  task         Task            @relation(fields: [taskId], references: [id])
+  requesterId  String          @db.Uuid
+  requester    User            @relation("ExtRequester", fields: [requesterId], references: [id])
+  proposedDate DateTime        @db.Date
+  reason       String
+  status       ExtensionStatus @default(PENDING)
+  deciderId    String?         @db.Uuid
+  decider      User?           @relation("ExtDecider", fields: [deciderId], references: [id])
+  decisionNote String?
+  decidedAt    DateTime?       @db.Timestamptz
+  createdAt    DateTime        @default(now()) @db.Timestamptz
+
+  @@index([status])
+  @@index([taskId])
+}
+
+model TimeEntry {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @db.Uuid
+  user         User     @relation(fields: [userId], references: [id])
+  taskId       String   @db.Uuid
+  task         Task     @relation(fields: [taskId], references: [id])
+  assignmentId String?  @db.Uuid
+  assignment   TaskAssignment? @relation(fields: [assignmentId], references: [id])
+  projectId    String?  @db.Uuid
+  project      Project? @relation(fields: [projectId], references: [id])
+  workDate     DateTime @db.Date
+  minutes      Int
+  description  String?
+  createdAt    DateTime @default(now()) @db.Timestamptz
+
+  @@index([userId, workDate])
+  @@index([projectId, workDate])
+  @@index([taskId])
+}
+
+// ───────── Points & rewards ─────────
+model PointCategory {
+  id        String  @id @default(uuid()) @db.Uuid
+  name      String  @unique
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+  txs       PointTransaction[]
+}
+
+// Append-only ledger. Never UPDATE/DELETE rows (enforced by DB trigger in migration).
+model PointTransaction {
+  id           String      @id @default(uuid()) @db.Uuid
+  internId     String      @db.Uuid
+  intern       User        @relation("PointIntern", fields: [internId], references: [id])
+  amount       Int         // signed
+  type         PointTxType
+  categoryId   String?     @db.Uuid
+  category     PointCategory? @relation(fields: [categoryId], references: [id])
+  reason       String
+  description  String?
+  taskId       String?     @db.Uuid
+  task         Task?       @relation(fields: [taskId], references: [id])
+  projectId    String?     @db.Uuid
+  ideaId       String?     @db.Uuid
+  idea         Idea?       @relation(fields: [ideaId], references: [id])
+  activityId   String?     @db.Uuid
+  activity     LearningActivity? @relation(fields: [activityId], references: [id])
+  redemptionId String?     @db.Uuid
+  reversesId   String?     @unique @db.Uuid
+  reverses     PointTransaction? @relation("Reversal", fields: [reversesId], references: [id])
+  reversedBy   PointTransaction? @relation("Reversal")
+  createdById  String      @db.Uuid
+  createdBy    User        @relation("PointAdmin", fields: [createdById], references: [id])
+  createdAt    DateTime    @default(now()) @db.Timestamptz
+
+  @@index([internId, createdAt])
+}
+
+model Reward {
+  id           String     @id @default(uuid()) @db.Uuid
+  kind         RewardKind
+  name         String
+  description  String?
+  pointCost    Int?       // REDEEMABLE: points spent
+  threshold    Int?       // ACHIEVEMENT: lifetime/balance points to unlock
+  deductOnUnlock Boolean  @default(false)
+  conditions   String?
+  isAvailable  Boolean    @default(true)
+  createdAt    DateTime   @default(now()) @db.Timestamptz
+  updatedAt    DateTime   @updatedAt @db.Timestamptz
+  redemptions  RewardRedemption[]
+  unlocks      UserAchievement[]
+}
+
+model RewardRedemption {
+  id          String           @id @default(uuid()) @db.Uuid
+  rewardId    String           @db.Uuid
+  reward      Reward           @relation(fields: [rewardId], references: [id])
+  userId      String           @db.Uuid
+  user        User             @relation(fields: [userId], references: [id])
+  pointsSpent Int
+  status      RedemptionStatus @default(REQUESTED)
+  note        String?
+  createdAt   DateTime         @default(now()) @db.Timestamptz
+  fulfilledAt DateTime?        @db.Timestamptz
+
+  @@index([userId])
+}
+
+model UserAchievement {
+  id         String   @id @default(uuid()) @db.Uuid
+  rewardId   String   @db.Uuid
+  reward     Reward   @relation(fields: [rewardId], references: [id])
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id])
+  unlockedAt DateTime @default(now()) @db.Timestamptz
+
+  @@unique([rewardId, userId])
+}
+
+// ───────── Growth & learning ─────────
+model GrowthDimension {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @unique
+  description String?
+  expectations String?
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
+  skills      Skill[]
+}
+
+model Skill {
+  id           String  @id @default(uuid()) @db.Uuid
+  dimensionId  String? @db.Uuid
+  dimension    GrowthDimension? @relation(fields: [dimensionId], references: [id])
+  name         String  @unique
+  description  String?
+  expectations String?
+  criteria     String? // assessment criteria
+  isActive     Boolean @default(true)
+  goals        LearningGoal[]
+  scores       GrowthAssessmentScore[]
+}
+
+model LearningGoal {
+  id          String     @id @default(uuid()) @db.Uuid
+  userId      String     @db.Uuid
+  user        User       @relation(fields: [userId], references: [id])
+  skillId     String?    @db.Uuid
+  skill       Skill?     @relation(fields: [skillId], references: [id])
+  title       String
+  description String?
+  status      GoalStatus @default(NOT_STARTED)
+  progress    Int        @default(0)
+  targetDate  DateTime?  @db.Date
+  recommendedById String? @db.Uuid
+  createdAt   DateTime   @default(now()) @db.Timestamptz
+  updatedAt   DateTime   @updatedAt @db.Timestamptz
+  activities  LearningActivity[]
+
+  @@index([userId])
+}
+
+model ActivityCategory {
+  id        String  @id @default(uuid()) @db.Uuid
+  name      String  @unique
+  isActive  Boolean @default(true)
+  activities LearningActivity[]
+}
+
+model LearningActivity {
+  id          String         @id @default(uuid()) @db.Uuid
+  userId      String         @db.Uuid
+  user        User           @relation(fields: [userId], references: [id])
+  goalId      String?        @db.Uuid
+  goal        LearningGoal?  @relation(fields: [goalId], references: [id])
+  categoryId  String?        @db.Uuid
+  category    ActivityCategory? @relation(fields: [categoryId], references: [id])
+  projectId   String?        @db.Uuid
+  project     Project?       @relation(fields: [projectId], references: [id])
+  title       String
+  description String?
+  activityDate DateTime?     @db.Date
+  location    String?
+  status      ActivityStatus @default(PROPOSED)
+  notes       String?
+  assignedById String?       @db.Uuid
+  createdAt   DateTime       @default(now()) @db.Timestamptz
+  updatedAt   DateTime       @updatedAt @db.Timestamptz
+  ideas       Idea[]
+  pointTx     PointTransaction[]
+
+  @@index([userId, status])
+}
+
+// Assessments are immutable once PUBLISHED (new assessment = new row).
+model GrowthAssessment {
+  id          String           @id @default(uuid()) @db.Uuid
+  internId    String           @db.Uuid
+  intern      User             @relation("AssessmentIntern", fields: [internId], references: [id])
+  authorId    String           @db.Uuid
+  author      User             @relation("AssessmentAuthor", fields: [authorId], references: [id])
+  periodStart DateTime         @db.Date
+  periodEnd   DateTime         @db.Date
+  status      AssessmentStatus @default(DRAFT)
+  strengths   String?
+  weaknesses  String?
+  skillsDeveloping String?
+  skillsImproved   String?
+  improvementAreas String?
+  nextSteps   String?
+  createdAt   DateTime         @default(now()) @db.Timestamptz
+  publishedAt DateTime?        @db.Timestamptz
+  scores      GrowthAssessmentScore[]
+
+  @@index([internId, periodEnd])
+}
+
+model GrowthAssessmentScore {
+  id           String  @id @default(uuid()) @db.Uuid
+  assessmentId String  @db.Uuid
+  assessment   GrowthAssessment @relation(fields: [assessmentId], references: [id])
+  skillId      String  @db.Uuid
+  skill        Skill   @relation(fields: [skillId], references: [id])
+  level        Int     // scale configured in AppSettings (growth.scaleMax)
+  comment      String?
+
+  @@unique([assessmentId, skillId])
+}
+
+// ───────── Ideas ─────────
+model Idea {
+  id          String     @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  creatorId   String     @db.Uuid
+  creator     User       @relation(fields: [creatorId], references: [id])
+  projectId   String?    @db.Uuid
+  project     Project?   @relation(fields: [projectId], references: [id])
+  activityId  String?    @db.Uuid
+  activity    LearningActivity? @relation(fields: [activityId], references: [id])
+  status      IdeaStatus @default(SUBMITTED)
+  implementationNotes String?
+  createdAt   DateTime   @default(now()) @db.Timestamptz
+  updatedAt   DateTime   @updatedAt @db.Timestamptz
+  comments    IdeaComment[]
+  contributors IdeaContributor[]
+  pointTx     PointTransaction[]
+
+  @@index([status])
+}
+
+model IdeaComment {
+  id        String   @id @default(uuid()) @db.Uuid
+  ideaId    String   @db.Uuid
+  idea      Idea     @relation(fields: [ideaId], references: [id])
+  authorId  String   @db.Uuid
+  author    User     @relation(fields: [authorId], references: [id])
+  parentId  String?  @db.Uuid
+  parent    IdeaComment? @relation("IdeaReplies", fields: [parentId], references: [id])
+  replies   IdeaComment[] @relation("IdeaReplies")
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([ideaId, createdAt])
+}
+
+model IdeaContributor {
+  id      String @id @default(uuid()) @db.Uuid
+  ideaId  String @db.Uuid
+  idea    Idea   @relation(fields: [ideaId], references: [id])
+  userId  String @db.Uuid
+  user    User   @relation(fields: [userId], references: [id])
+  note    String?
+
+  @@unique([ideaId, userId])
+}
+
+// ───────── Feedback ─────────
+model FeedbackEntry {
+  id          String             @id @default(uuid()) @db.Uuid
+  internId    String             @db.Uuid
+  intern      User               @relation("FeedbackIntern", fields: [internId], references: [id])
+  authorId    String             @db.Uuid
+  author      User               @relation("FeedbackAuthor", fields: [authorId], references: [id])
+  type        FeedbackType       @default(DEVELOPMENTAL)
+  category    String?
+  feedbackDate DateTime          @db.Date
+  strengths   String?
+  improvements String?
+  comments    String?
+  nextSteps   String?
+  taskId      String?            @db.Uuid
+  projectId   String?            @db.Uuid
+  activityId  String?            @db.Uuid
+  visibility  FeedbackVisibility @default(DRAFT)
+  publishedAt DateTime?          @db.Timestamptz
+  createdAt   DateTime           @default(now()) @db.Timestamptz
+  responses   FeedbackResponse[]
+
+  @@index([internId, feedbackDate])
+}
+
+model FeedbackResponse {
+  id         String        @id @default(uuid()) @db.Uuid
+  feedbackId String        @db.Uuid
+  feedback   FeedbackEntry @relation(fields: [feedbackId], references: [id])
+  authorId   String        @db.Uuid
+  author     User          @relation(fields: [authorId], references: [id])
+  body       String
+  createdAt  DateTime      @default(now()) @db.Timestamptz
+}
+
+// Admin-only. Never exposed through intern-reachable endpoints.
+model PrivateAdminNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  internId  String   @db.Uuid
+  intern    User     @relation("NoteIntern", fields: [internId], references: [id])
+  authorId  String   @db.Uuid
+  author    User     @relation("NoteAuthor", fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+}
+
+// ───────── Reimbursements (integer paise) ─────────
+model ExpenseCategory {
+  id        String  @id @default(uuid()) @db.Uuid
+  name      String  @unique
+  isActive  Boolean @default(true)
+  requests  ReimbursementRequest[]
+}
+
+model ReimbursementRequest {
+  id             String              @id @default(uuid()) @db.Uuid
+  requesterId    String              @db.Uuid
+  requester      User                @relation("ReimbRequester", fields: [requesterId], references: [id])
+  title          String
+  categoryId     String?             @db.Uuid
+  category       ExpenseCategory?    @relation(fields: [categoryId], references: [id])
+  projectId      String?             @db.Uuid
+  project        Project?            @relation(fields: [projectId], references: [id])
+  requestedPaise Int
+  approvedPaise  Int?
+  paidPaise      Int                 @default(0)
+  expenseDate    DateTime            @db.Date
+  description    String?
+  receiptKey     String
+  receiptName    String?
+  receiptMime    String?
+  status         ReimbursementStatus @default(SUBMITTED)
+  adminNote      String?
+  deciderId      String?             @db.Uuid
+  decider        User?               @relation("ReimbDecider", fields: [deciderId], references: [id])
+  decidedAt      DateTime?           @db.Timestamptz
+  createdAt      DateTime            @default(now()) @db.Timestamptz
+  updatedAt      DateTime            @updatedAt @db.Timestamptz
+  payments       ReimbursementPayment[]
+
+  @@index([requesterId, status])
+  @@index([status])
+}
+
+model ReimbursementPayment {
+  id          String        @id @default(uuid()) @db.Uuid
+  requestId   String        @db.Uuid
+  request     ReimbursementRequest @relation(fields: [requestId], references: [id])
+  amountPaise Int
+  method      PaymentMethod
+  reference   String?
+  paidOn      DateTime      @db.Date
+  recordedById String       @db.Uuid
+  recordedBy  User          @relation(fields: [recordedById], references: [id])
+  createdAt   DateTime      @default(now()) @db.Timestamptz
+}
+
+// ───────── Leave ─────────
+model LeaveType {
+  id        String  @id @default(uuid()) @db.Uuid
+  name      String  @unique
+  isActive  Boolean @default(true)
+  requests  LeaveRequest[]
+}
+
+model LeaveRequest {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @db.Uuid
+  user        User        @relation("LeaveRequester", fields: [userId], references: [id])
+  typeId      String?     @db.Uuid
+  type        LeaveType?  @relation(fields: [typeId], references: [id])
+  startDate   DateTime    @db.Date
+  endDate     DateTime    @db.Date
+  reason      String?
+  notes       String?
+  status      LeaveStatus @default(PENDING)
+  adminComment String?
+  deciderId   String?     @db.Uuid
+  decider     User?       @relation("LeaveDecider", fields: [deciderId], references: [id])
+  decidedAt   DateTime?   @db.Timestamptz
+  createdAt   DateTime    @default(now()) @db.Timestamptz
+
+  @@index([userId, startDate])
+  @@index([status])
+}
+
+// ───────── Communication ─────────
+model Announcement {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  body        String
+  authorId    String   @db.Uuid
+  author      User     @relation(fields: [authorId], references: [id])
+  isImportant Boolean  @default(false)
+  publishedAt DateTime @default(now()) @db.Timestamptz
+  archivedAt  DateTime? @db.Timestamptz
+}
+
+model Notification {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  user        User     @relation(fields: [userId], references: [id])
+  type        String
+  title       String
+  body        String?
+  link        String?
+  dedupeKey   String?
+  readAt      DateTime? @db.Timestamptz
+  emailStatus EmailStatus @default(PENDING)
+  emailSentAt DateTime? @db.Timestamptz
+  createdAt   DateTime @default(now()) @db.Timestamptz
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt])
+}
+
+model CalendarEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  startsAt    DateTime @db.Timestamptz
+  endsAt      DateTime? @db.Timestamptz
+  allDay      Boolean  @default(true)
+  kind        String   @default("EVENT") // EVENT | MILESTONE | MEETING
+  projectId   String?  @db.Uuid
+  project     Project? @relation(fields: [projectId], references: [id])
+  createdById String   @db.Uuid
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now()) @db.Timestamptz
+
+  @@index([startsAt])
+}
+
+model KnowledgeCategory {
+  id        String  @id @default(uuid()) @db.Uuid
+  name      String  @unique
+  resources KnowledgeResource[]
+}
+
+model KnowledgeResource {
+  id          String       @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  kind        ResourceKind
+  url         String?
+  fileKey     String?
+  fileName    String?
+  fileMime    String?
+  fileSize    Int?
+  categoryId  String?      @db.Uuid
+  category    KnowledgeCategory? @relation(fields: [categoryId], references: [id])
+  projectId   String?      @db.Uuid
+  project     Project?     @relation(fields: [projectId], references: [id])
+  adminOnly   Boolean      @default(false)
+  uploadedById String      @db.Uuid
+  uploadedBy  User         @relation(fields: [uploadedById], references: [id])
+  archivedAt  DateTime?    @db.Timestamptz
+  createdAt   DateTime     @default(now()) @db.Timestamptz
+
+  @@index([categoryId])
+}
+
+// ───────── System ─────────
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  actor      User?    @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now()) @db.Timestamptz
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz
+}
+
+// Idempotency ledger for scheduled jobs (one row per job per period).
+model JobRun {
+  id        String       @id @default(uuid()) @db.Uuid
+  job       String
+  periodKey String
+  status    JobRunStatus @default(RUNNING)
+  detail    Json?
+  startedAt DateTime     @default(now()) @db.Timestamptz
+  finishedAt DateTime?   @db.Timestamptz
+
+  @@unique([job, periodKey])
+}
