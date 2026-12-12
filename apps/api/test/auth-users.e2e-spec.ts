@@ -66,6 +66,21 @@ describe('auth + users', () => {
     expect(await prisma.auditLog.count({ where: { action: 'user.deactivate' } })).toBe(1);
   });
 
+  it('delete removes an empty duplicate admin but refuses accounts with history, self and the last admin', async () => {
+    const pooja = await makeUser(prisma, 'pooja@x.com', 'ADMIN');
+    const dup = await makeUser(prisma, 'info@x.com', 'ADMIN');
+    const intern = await makeUser(prisma, 'i@x.com', 'INTERN');
+    const a = await login('pooja@x.com'); await login('info@x.com');
+    await http().delete(`/api/users/${pooja.id}`).set('Cookie', a.cookie!).expect(400);
+    await prisma.pointTransaction.create({ data: { internId: intern.id, createdById: pooja.id, amount: 5, type: 'AWARD', reason: 'x' } });
+    await http().delete(`/api/users/${intern.id}`).set('Cookie', a.cookie!).expect(409);
+    expect(await prisma.user.count({ where: { id: intern.id } })).toBe(1);
+    await http().delete(`/api/users/${dup.id}`).set('Cookie', a.cookie!).expect(200);
+    expect(await prisma.user.count({ where: { id: dup.id } })).toBe(0);
+    await http().delete(`/api/users/${pooja.id}`).set('Cookie', a.cookie!).expect(400);
+    expect(await prisma.auditLog.count({ where: { action: 'user.delete' } })).toBe(1);
+  });
+
   it('password reset flow does not enumerate and invalidates old sessions', async () => {
     const u = await makeUser(prisma, 'i@x.com', 'INTERN');
     const old = await login('i@x.com');

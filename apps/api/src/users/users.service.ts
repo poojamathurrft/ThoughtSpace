@@ -74,6 +74,27 @@ export class UsersService {
     return this.get(id);
   }
 
+  /** Permanent delete, only for accounts with no real records (tasks, points, money, feedback...). Anything else must stay deactivated. */
+  async remove(actorId: string, id: string) {
+    if (actorId === id) throw new BadRequestException('You cannot delete yourself');
+    const target = await this.get(id);
+    if (target.role.key === 'ADMIN' && (await this.prisma.user.count({ where: { isActive: true, role: { key: 'ADMIN' }, id: { not: id } } })) === 0) throw new BadRequestException('Keep at least one active administrator');
+    try {
+      await this.prisma.$transaction([
+        this.prisma.notification.deleteMany({ where: { userId: id } }),
+        this.prisma.authToken.deleteMany({ where: { userId: id } }),
+        this.prisma.auditLog.deleteMany({ where: { actorId: id } }),
+        this.prisma.internProfile.deleteMany({ where: { userId: id } }),
+        this.prisma.user.delete({ where: { id } }),
+      ]);
+    } catch (e) {
+      if ((e as { code?: string }).code === 'P2003' || (e as { code?: string }).code === 'P2014') throw new ConflictException('This account has history (tasks, points, payments or feedback), so it can only be deactivated');
+      throw e;
+    }
+    await this.audit.log(actorId, 'user.delete', 'User', id, { email: target.email });
+    return { deleted: true };
+  }
+
   async resendInvite(actorId: string, id: string) {
     const u = await this.prisma.user.findUniqueOrThrow({ where: { id } });
     if (u.passwordHash) throw new BadRequestException('User already set a password');

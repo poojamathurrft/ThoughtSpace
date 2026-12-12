@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { z } from 'zod';
 import { UsersService } from './users.service';
 import { AdminOnly, CurrentUser } from '../common/decorators';
@@ -37,6 +37,9 @@ export class UsersController {
 
   @AdminOnly() @Post(':id/deactivate')
   deactivate(@CurrentUser() a: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.users.setActive(a.id, id, false); }
+
+  @AdminOnly() @Delete(':id')
+  remove(@CurrentUser() a: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.users.remove(a.id, id); }
 
   @AdminOnly() @Post(':id/reactivate')
   reactivate(@CurrentUser() a: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.users.setActive(a.id, id, true); }
