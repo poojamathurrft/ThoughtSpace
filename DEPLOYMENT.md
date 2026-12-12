@@ -1,6 +1,10 @@
 # Deployment (Railway) — nothing has been deployed
-## Railway Free plan — verify before relying on it
-Checked Dec 2026 (https://docs.railway.com/pricing/plans, https://docs.railway.com/websites): static **Websites** are free on every plan (25 MiB/file, 1 GiB/release, one custom domain). The Free plan lists a $1/month usage credit and 1 vCPU / 0.5 GB per service (some Railway pages say $5 — sources conflict). An always-on NestJS service **plus** PostgreSQL may exceed a $1 credit; confirm real cost before launch, or accept the Hobby plan. Re-check limits at signup.
+## Railway Free plan (confirmed from Railway's plan page, Dec 2026)
+- $0/month, **$5 monthly usage credit**; first 30 days trial has higher limits.
+- Services **wake on request** (cold start of a few seconds after idle). The daily-jobs workflow retries to cover this.
+- Up to 1 vCPU / 0.5 GB RAM per service; **0.5 GB volume** (ample for this app's data; receipts live in R2, not Postgres).
+- Static websites are always on (Railway CDN). No credit card required.
+- Watch the credit in the Railway dashboard. If Postgres + API exceed $5/month, upgrade or reduce usage. Re-check limits at signup; they change.
 
 ## Steps
 1. **Postgres**: Railway → New → Database → PostgreSQL. Copy `DATABASE_URL` to the API service.

@@ -23,5 +23,5 @@ Covered by automated tests except where credentials are needed: **21 (emails act
 - Intern-proposed tasks: Pooja accepts then sets deadline/assignees.
 - Rewards: achievements use lifetime awarded points; redeemable rewards cost points via ledger (cancel refunds via reversal).
 - Third-party illustration/3D-icon sets not used; all art is original SVG.
-- Railway Free-tier cost for API+DB is uncertain (sources conflict) — see DEPLOYMENT.md.
+- Railway Free plan: $5/month credit, services sleep and wake on request. Monitor credit use — see DEPLOYMENT.md.
 - Railway/GitHub/R2/Resend: nothing deployed or pushed.
