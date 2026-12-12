@@ -38,6 +38,9 @@ export class UsersController {
   @AdminOnly() @Post(':id/deactivate')
   deactivate(@CurrentUser() a: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.users.setActive(a.id, id, false); }
 
+  @AdminOnly() @Post(':id/access-link')
+  accessLink(@CurrentUser() a: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.users.accessLink(a.id, id); }
+
   @AdminOnly() @Delete(':id')
   remove(@CurrentUser() a: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.users.remove(a.id, id); }
 

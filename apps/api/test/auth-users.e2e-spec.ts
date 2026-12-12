@@ -81,6 +81,30 @@ describe('auth + users', () => {
     expect(await prisma.auditLog.count({ where: { action: 'user.delete' } })).toBe(1);
   });
 
+  it('admin can create shareable invite and reset links; never for admins or inactive users', async () => {
+    const pooja = await makeUser(prisma, 'pooja@x.com', 'ADMIN');
+    const a = await login('pooja@x.com');
+    const created = await http().post('/api/users').set('Cookie', a.cookie!).set('X-RFT-CSRF', '1').send({ email: 'kid@x.com', name: 'Kid', role: 'INTERN' }).expect(201);
+    const id = created.body.user.id;
+    const inv = await http().post(`/api/users/${id}/access-link`).set('Cookie', a.cookie!).expect(201);
+    expect(inv.body.kind).toBe('INVITE');
+    const token = new URL(inv.body.url).searchParams.get('token')!;
+    await http().post('/api/auth/accept-invite').send({ token, password: 'brand-new-pass-1' }).expect(204);
+    await http().post('/api/auth/accept-invite').send({ token, password: 'brand-new-pass-2' }).expect(400);
+    const rst = await http().post(`/api/users/${id}/access-link`).set('Cookie', a.cookie!).expect(201);
+    expect(rst.body.kind).toBe('PASSWORD_RESET');
+    expect(rst.body.expiresInHours).toBe(1);
+    const rt = new URL(rst.body.url).searchParams.get('token')!;
+    await http().post('/api/auth/reset-password').send({ token: rt, password: 'another-new-pass-3' }).expect(204);
+    expect((await login('kid@x.com', 'another-new-pass-3')).r.status).toBe(200);
+    await http().post(`/api/users/${pooja.id}/access-link`).set('Cookie', a.cookie!).expect(400);
+    const kid = await login('kid@x.com', 'another-new-pass-3');
+    await http().post(`/api/users/${id}/access-link`).set('Cookie', kid.cookie!).expect(403);
+    await http().post(`/api/users/${id}/deactivate`).set('Cookie', a.cookie!).expect(201);
+    await http().post(`/api/users/${id}/access-link`).set('Cookie', a.cookie!).expect(400);
+    expect(await prisma.auditLog.count({ where: { action: 'user.access_link' } })).toBe(2);
+  });
+
   it('password reset flow does not enumerate and invalidates old sessions', async () => {
     const u = await makeUser(prisma, 'i@x.com', 'INTERN');
     const old = await login('i@x.com');

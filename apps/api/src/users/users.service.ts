@@ -95,6 +95,17 @@ export class UsersService {
     return { deleted: true };
   }
 
+  /** Shareable invite (new account) or password-reset (existing) link, for when email is not available. Never for administrators. */
+  async accessLink(actorId: string, id: string) {
+    const u = await this.prisma.user.findUniqueOrThrow({ where: { id }, include: { role: true } });
+    if (u.role.key === 'ADMIN') throw new BadRequestException('Links cannot be created for administrator accounts');
+    if (!u.isActive) throw new BadRequestException('Reactivate this account first');
+    const kind = u.passwordHash ? 'PASSWORD_RESET' : 'INVITE';
+    const link = await this.auth.accessLink(id, kind);
+    await this.audit.log(actorId, 'user.access_link', 'User', id, { kind });
+    return { kind, ...link };
+  }
+
   async resendInvite(actorId: string, id: string) {
     const u = await this.prisma.user.findUniqueOrThrow({ where: { id } });
     if (u.passwordHash) throw new BadRequestException('User already set a password');

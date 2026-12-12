@@ -71,6 +71,13 @@ export class AuthService {
     await this.audit.log(userId, purpose === 'INVITE' ? 'auth.accept_invite' : 'auth.reset_password', 'User', userId);
   }
 
+  /** Admin-shared link (no email needed). The raw token is only returned here, never stored. */
+  async accessLink(userId: string, purpose: 'INVITE' | 'PASSWORD_RESET') {
+    const raw = await this.issueToken(userId, purpose);
+    const path = purpose === 'INVITE' ? 'accept-invite' : 'reset-password';
+    return { url: `${this.cfg.get('FRONTEND_URL', { infer: true })}/${path}?token=${raw}`, expiresInHours: TTL_MS[purpose] / 3_600_000 };
+  }
+
   async sendInvite(userId: string) {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const raw = await this.issueToken(userId, 'INVITE');
