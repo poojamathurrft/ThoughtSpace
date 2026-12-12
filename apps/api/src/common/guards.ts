@@ -19,6 +19,9 @@ export class AuthGuard implements CanActivate {
     const bearer = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7) : undefined;
     const token: string | undefined = req.cookies?.[AUTH_COOKIE] ?? bearer;
     if (!token) throw new UnauthorizedException();
+    // CSRF defence for cookie auth: state-changing requests need a custom header, which browsers
+    // only allow cross-origin after a CORS preflight (blocked by the origin allowlist).
+    if (req.cookies?.[AUTH_COOKIE] && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && process.env.CSRF_PROTECTION !== 'false' && req.headers['x-rft-csrf'] !== '1') throw new ForbiddenException('Missing CSRF header');
     let payload: { sub: string; tv: number };
     try { payload = await this.jwt.verifyAsync(token); } catch { throw new UnauthorizedException(); }
     const user = await this.prisma.user.findUnique({ where: { id: payload.sub }, include: { role: true } });

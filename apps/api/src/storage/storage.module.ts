@@ -27,7 +27,7 @@ export class StorageService {
   get enabled() { return !!this.client; }
   private c() { if (!this.client) throw new ServiceUnavailableException('File storage is not configured'); return this.client; }
 
-  keyFor(purpose: Purpose, userId: string, filename: string) { return `${purpose}/${userId}/${randomUUID()}-${filename.replace(/[^\w.\-]+/g, '_').slice(-80)}`; }
+  keyFor(purpose: Purpose, userId: string, filename: string) { return `${purpose}/${userId}/${randomUUID()}-${filename.replace(/[^\w.-]+/g, '_').slice(-80)}`; }
   async presignUpload(key: string, mime: string, size: number) { return getSignedUrl(this.c(), new PutObjectCommand({ Bucket: this.bucket, Key: key, ContentType: mime, ContentLength: size }), { expiresIn: 600 }); }
   async presignDownload(key: string) { return getSignedUrl(this.c(), new GetObjectCommand({ Bucket: this.bucket, Key: key }), { expiresIn: 300 }); }
   async exists(key: string) { try { await this.c().send(new HeadObjectCommand({ Bucket: this.bucket, Key: key })); return true; } catch { return false; } }

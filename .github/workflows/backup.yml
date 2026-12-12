@@ -1,0 +1,17 @@
+name: Database backup
+on:
+  schedule: [{ cron: '0 3 * * 0' }]
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y postgresql-client-16 >/dev/null || sudo apt-get install -y postgresql-client
+      - run: DATABASE_URL="${{ secrets.BACKUP_DATABASE_URL }}" ./scripts/backup.sh backup.dump
+      - name: Upload to R2 (private bucket)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: aws s3 cp backup.dump "s3://${{ secrets.R2_BACKUP_BUCKET }}/db/$(date -u +%F).dump" --endpoint-url "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"

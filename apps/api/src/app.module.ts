@@ -19,6 +19,7 @@ import { StorageModule } from './storage/storage.module';
 import { ReimbursementsModule } from './ops/reimbursements.module';
 import { LeaveModule } from './ops/leave.module';
 import { CommsModule } from './ops/comms.module';
+import { ReportsModule } from './reports/reports.module';
 import { HealthController } from './health/health.controller';
 import { AuthGuard, RolesGuard } from './common/guards';
 
@@ -26,7 +27,7 @@ import { AuthGuard, RolesGuard } from './common/guards';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
-    PrismaModule, AuditModule, MailModule, AuthModule, UsersModule, NotificationsModule, ProjectsModule, TasksModule, PointsModule, GrowthModule, StorageModule, ReimbursementsModule, LeaveModule, CommsModule, CollabModule, JobsModule,
+    PrismaModule, AuditModule, MailModule, AuthModule, UsersModule, NotificationsModule, ProjectsModule, TasksModule, PointsModule, GrowthModule, StorageModule, ReimbursementsModule, LeaveModule, CommsModule, ReportsModule, CollabModule, JobsModule,
   ],
   controllers: [HealthController],
   providers: [
