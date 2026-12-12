@@ -59,7 +59,7 @@ export default function AppLayout() {
             </DM.Portal>
           </DM.Root>
         </header>
-        <main className="flex-1 overflow-y-auto">
+        <main tabIndex={0} aria-label="Content" className="flex-1 overflow-y-auto focus-visible:outline-offset-[-2px]">
           <AnimatePresence mode="wait">
             <motion.div key={loc.pathname} className="mx-auto max-w-6xl p-4 sm:p-8" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
               <Outlet />

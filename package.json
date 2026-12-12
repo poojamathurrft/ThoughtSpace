@@ -1,9 +1,17 @@
 {
   "name": "room-for-thought",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "api": "npm -w apps/api run",
-    "web": "npm -w apps/web run"
+    "web": "npm -w apps/web run",
+    "test:e2e": "playwright test --trace off",
+    "build": "npm run build -w @rft/api && npm run build -w @rft/web"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0"
   }
 }

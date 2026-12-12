@@ -1,19 +1,27 @@
 # Implementation status
 | Phase | State |
 |---|---|
-| 0 Discovery/architecture/schema | Done (full Prisma schema + migration validated against PostgreSQL 16) |
-| 1 Foundation | Done except dashboards content: backend auth/users/RBAC; web app shell (sidebar, topbar, role-based nav, login/invite/reset, Team page, Motion transitions). Dashboards show only real data (team count); task widgets need Phase 2 |
-| 2–7 | Not started |
+| 0 Architecture, schema, docs | Done |
+| 1 Foundation, auth, users, RBAC, shell, dashboards | Done |
+| 2 Projects, tasks (multi-assignee, subtasks, recurrence, time, extensions, comments, history) | Done |
+| 3 Points ledger, rewards, redemptions, achievements, leaderboard | Done |
+| 4 Skills, goals, activities, biweekly assessments, ideas, feedback, private notes | Done |
+| 5 Reimbursements, leave, calendar, announcements, notifications, knowledge, R2 uploads | Done (R2/email need your credentials) |
+| 6 Monthly/individual/internship reports, Excel+PDF export | Done |
+| 7 CSRF, error filter, CI, daily cron workflow, backups + verified restore, Railway config, a11y + e2e | Done — **not deployed** |
 
-Tests (apps/api, `npm run test:e2e`): 8/8 pass — auth, RBAC, invite, deactivation, reset, append-only ledger, rate limit. Typecheck, lint, build: clean.
-Known gaps: no unit tests yet; Railway facts unverified; no frontend; dashboards need task data (P2).
-Deployment blockers: Railway/R2/Resend accounts + your approval.
+## Tests (all run in this environment)
+API e2e (Jest+Supertest, real PostgreSQL) 38 pass · API unit 5 pass · Web unit 4 pass · Playwright 6 pass (3 workflow journeys + axe WCAG2A/AA scan of login + 15 admin/intern pages: 0 violations) · typecheck/lint/build clean · local backup→restore verified.
 
-Web (apps/web): typecheck, lint, build pass; 1 unit test passes. Manual Playwright run against live API: login, team create, deactivate/reactivate, mobile layout OK. No automated Playwright suite yet (Phase 7).
-Design: Motion is the only animation lib (reduced-motion honoured via MotionConfig). Magic UI / Aceternity / Motion Primitives not installed — no component needed yet. Empty-state art is an original inline SVG; unDraw/Open Peeps and 3D icons deferred until licences/assets are vetted.
-Known issue: JS bundle ~680 kB (222 kB gzip). Plan: LazyMotion + route code-splitting before Phase 2 ends.
+## Acceptance criteria 1–25
+Covered by automated tests except where credentials are needed: **21 (emails actually sent)** and real file upload/download **17** need Resend/R2 keys — logic tested with storage disabled; live verification pending your keys.
 
-## Design pass (Thoughtspace identity)
-Done: tokens, fonts, decor set, restyled shell/auth/Team/dashboard/empty states (see DESIGN.md). Dashboard has a real week strip, real team count, quick actions; other planner sections arrive with their modules (no fake data).
-Pending: Growth Garden, Points Wallet, Ideas board, reward badges, planner calendar (built with their modules). Formal a11y audit (axe) pending.
-Bundle ~689 kB (224 kB gzip) — still to reduce.
+## Known gaps / honest notes
+- Web bundle ~704 kB (228 kB gzip) main chunk; pages are lazy-split. Further trimming (LazyMotion) not done.
+- Upload/Resend/R2 paths unverified against live services.
+- Attendance module intentionally not built (future). PWA install not built. Task attachments not built (not required).
+- Intern-proposed tasks: Pooja accepts then sets deadline/assignees.
+- Rewards: achievements use lifetime awarded points; redeemable rewards cost points via ledger (cancel refunds via reversal).
+- Third-party illustration/3D-icon sets not used; all art is original SVG.
+- Railway Free-tier cost for API+DB is uncertain (sources conflict) — see DEPLOYMENT.md.
+- Railway/GitHub/R2/Resend: nothing deployed or pushed.
