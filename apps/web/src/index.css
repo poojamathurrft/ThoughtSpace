@@ -1,24 +1,44 @@
+@import "@fontsource-variable/nunito-sans";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource/caveat/500.css";
 @import "tailwindcss";
 
+/* Thoughtspace palette. Contrast-checked: ink/vanilla 8.9, plum/white 5.4, muted/vanilla 6.1.
+   Dusty rose (#C88FA7) is DECORATIVE ONLY (2.5:1) — never use for text. */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --color-paper: #faf8f4;
+  --font-sans: "Nunito Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-hand: "Caveat", cursive;
+
+  --color-paper: #fff9f1;      /* vanilla: page */
   --color-surface: #ffffff;
-  --color-ink: #1f2623;
-  --color-muted: #66706b;
-  --color-line: #e6e2d9;
-  --color-brand-50: #eef4f0;
-  --color-brand-100: #d9e7de;
-  --color-brand-500: #3f6a58;
-  --color-brand-600: #2f4a3f;
-  --color-brand-700: #243a31;
-  --color-accent: #b8643c;
-  --color-danger: #b3362e;
-  --color-warn: #a8741a;
-  --color-ok: #2e7d4f;
+  --color-ink: #51434a;        /* warm chocolate */
+  --color-muted: #6b5a63;
+  --color-line: #f0e1e6;       /* delicate pink border */
+  --color-blush: #f6dce5;
+  --color-powder: #fbeaf0;
+  --color-lavender: #e8dff7;
+  --color-butter: #fff4d8;
+  --color-sage: #dce9d9;
+  --color-rose: #c88fa7;       /* decorative only */
+  --color-plum: #78627f;
+
+  /* semantic aliases used across components */
+  --color-brand-50: #fbeaf0;
+  --color-brand-100: #f6dce5;
+  --color-brand-500: #78627f;
+  --color-brand-600: #78627f;
+  --color-brand-700: #5e4a66;
+  --color-accent: #8a3f5e;     /* text-safe rose on powder: 6.1 */
+  --color-danger: #a8322f;
+  --color-warn: #7a5a10;
+  --color-ok: #2f6b45;
+
+  --radius-card: 14px;
+  --shadow-soft: 0 1px 2px rgba(120, 98, 127, .06), 0 6px 18px -8px rgba(200, 143, 167, .25);
 }
 html, body, #root { height: 100%; }
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-plum); outline-offset: 2px; border-radius: 8px; }
+::selection { background: var(--color-blush); }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

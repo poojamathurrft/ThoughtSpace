@@ -7,17 +7,18 @@ import { useAuth } from '@/auth/auth';
 import { navFor } from './nav';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Bow } from '@/components/decor';
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-1 overflow-y-auto p-3">
-      <div className="px-3 pb-4 pt-2 font-display text-lg leading-tight text-brand-700">Room for<br />Thought</div>
+      <div className="flex items-center gap-2 px-3 pb-4 pt-2"><Bow /><div><div className="font-display text-xl font-semibold leading-none text-brand-700">Thoughtspace</div><div className="mt-1 text-[11px] uppercase tracking-wider text-muted">Room for Thought</div></div></div>
       {navFor(user!.role).map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={to} end={to === '/'} onClick={onNavigate}
-          className={({ isActive }) => cn('relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-brand-50 hover:text-ink', isActive && 'text-brand-700 font-medium')}>
+          className={({ isActive }) => cn('relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm text-muted transition-colors hover:bg-powder hover:text-ink', isActive && 'font-semibold text-brand-700')}>
           {({ isActive }) => (<>
-            {isActive && <motion.span layoutId="nav-active" className="absolute inset-0 -z-0 rounded-lg bg-brand-50" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+            {isActive && <motion.span layoutId="nav-active" className="absolute inset-0 -z-0 rounded-[10px] bg-blush/70" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
             <Icon size={18} className="relative" /><span className="relative">{label}</span>
           </>)}
         </NavLink>
@@ -30,29 +31,29 @@ export default function AppLayout() {
   const { user, logout } = useAuth(); const [open, setOpen] = useState(false); const loc = useLocation();
   return (
     <div className="flex h-full">
-      <aside className="hidden w-60 shrink-0 border-r border-line bg-surface lg:block"><Sidebar /></aside>
+      <aside className="hidden w-60 shrink-0 border-r border-line bg-powder/50 lg:block"><Sidebar /></aside>
       <AnimatePresence>
         {open && (<>
           <motion.div className="fixed inset-0 z-30 bg-ink/30 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
-          <motion.aside className="fixed inset-y-0 left-0 z-40 w-64 bg-surface shadow-xl lg:hidden" initial={{ x: -256 }} animate={{ x: 0 }} exit={{ x: -256 }} transition={{ duration: 0.2 }}>
+          <motion.aside className="fixed inset-y-0 left-0 z-40 w-64 bg-paper shadow-xl lg:hidden" initial={{ x: -256 }} animate={{ x: 0 }} exit={{ x: -256 }} transition={{ duration: 0.2 }}>
             <Button variant="ghost" size="icon" aria-label="Close menu" className="absolute right-2 top-2" onClick={() => setOpen(false)}><X size={18} /></Button>
             <Sidebar onNavigate={() => setOpen(false)} />
           </motion.aside>
         </>)}
       </AnimatePresence>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-line bg-surface px-4">
+        <header className="flex h-14 items-center justify-between border-b border-line bg-paper/90 px-4 backdrop-blur">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={18} /></Button>
           <div className="lg:flex-1" />
           <DM.Root>
-            <DM.Trigger className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-brand-50">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">{user!.name.slice(0, 1).toUpperCase()}</span>
+            <DM.Trigger className="flex items-center gap-2 rounded-full px-2 py-1.5 text-sm hover:bg-powder">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-plum text-xs font-semibold text-white ring-2 ring-blush">{user!.name.slice(0, 1).toUpperCase()}</span>
               <span className="hidden sm:block">{user!.name}</span>
             </DM.Trigger>
             <DM.Portal>
-              <DM.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-lg border border-line bg-surface p-1 shadow-lg data-[state=open]:animate-in">
+              <DM.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-[12px] border border-line bg-surface p-1 shadow-soft">
                 <div className="px-3 py-2 text-xs text-muted">{user!.email}</div>
-                <DM.Item onSelect={() => void logout()} className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-brand-50"><LogOut size={14} />Sign out</DM.Item>
+                <DM.Item onSelect={() => void logout()} className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-powder"><LogOut size={14} />Sign out</DM.Item>
               </DM.Content>
             </DM.Portal>
           </DM.Root>

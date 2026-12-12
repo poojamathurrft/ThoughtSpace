@@ -34,7 +34,7 @@ export default function Team() {
   const toggle = useMutation({ mutationFn: (u: Member) => api(`/users/${u.id}/${u.isActive ? 'deactivate' : 'reactivate'}`, { method: 'POST' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }) });
   return (
     <div>
-      <div className="mb-6 flex items-end justify-between"><div><h1 className="font-display text-2xl">Team</h1><p className="text-sm text-muted">Accounts keep all history when deactivated.</p></div>
+      <div className="mb-6 flex items-end justify-between"><div><h1 className="font-display text-3xl font-semibold">Team</h1><p className="text-sm text-muted">Accounts keep all history when deactivated.</p></div>
         <Button onClick={() => setOpen(true)}><UserPlus size={16} />Add intern</Button></div>
       <Card>
         {q.isLoading ? <div className="space-y-3 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>
