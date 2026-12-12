@@ -12,6 +12,7 @@ import { NotificationsModule } from './notifications/notifications.service';
 import { ProjectsModule } from './projects/projects.module';
 import { TasksModule } from './tasks/tasks.controller';
 import { JobsModule } from './jobs/jobs.module';
+import { PointsModule } from './points/points.module';
 import { HealthController } from './health/health.controller';
 import { AuthGuard, RolesGuard } from './common/guards';
 
@@ -19,7 +20,7 @@ import { AuthGuard, RolesGuard } from './common/guards';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
-    PrismaModule, AuditModule, MailModule, AuthModule, UsersModule, NotificationsModule, ProjectsModule, TasksModule, JobsModule,
+    PrismaModule, AuditModule, MailModule, AuthModule, UsersModule, NotificationsModule, ProjectsModule, TasksModule, PointsModule, JobsModule,
   ],
   controllers: [HealthController],
   providers: [

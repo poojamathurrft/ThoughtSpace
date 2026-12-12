@@ -9,12 +9,12 @@ describe('projects + tasks', () => {
   const cookies: Record<string, string> = {};
   const as = (k: string) => ({ Cookie: cookies[k] });
   const login = async (email: string) => { const r = await http().post('/api/auth/login').send({ email, password: 'password-12345' }); cookies[email] = (r.headers['set-cookie'] as unknown as string[])[0]; return email; };
-  let admin: any, a: any, b: any, c: any;
+  let a: any, b: any;
 
   beforeAll(async () => { ({ app, prisma } = await boot()); });
   beforeEach(async () => {
     await resetDb(prisma);
-    admin = await makeUser(prisma, 'pooja@x.com', 'ADMIN'); a = await makeUser(prisma, 'a@x.com', 'INTERN'); b = await makeUser(prisma, 'b@x.com', 'INTERN'); c = await makeUser(prisma, 'c@x.com', 'INTERN');
+    await makeUser(prisma, 'pooja@x.com', 'ADMIN'); a = await makeUser(prisma, 'a@x.com', 'INTERN'); b = await makeUser(prisma, 'b@x.com', 'INTERN'); await makeUser(prisma, 'c@x.com', 'INTERN');
     for (const e of ['pooja@x.com', 'a@x.com', 'b@x.com', 'c@x.com']) await login(e);
   });
   afterAll(async () => { await app.close(); });
