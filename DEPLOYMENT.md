@@ -13,11 +13,12 @@
 4. **Frontend**: Railway Website (static) from `apps/web`, build `npm ci && npm run build -w @rft/web`, output `dist`, SPA fallback to `index.html`, env `VITE_API_URL=https://<api-domain>`. Set API `FRONTEND_URL`, `CORS_ORIGINS`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none` (different domains) — or put both under one custom domain and use `lax`.
 5. **Resend**: create account, verify a sending domain, create API key → `RESEND_API_KEY`, set `MAIL_FROM`.
 6. **Backblaze B2**: create a **private** bucket and an application key scoped to it (read and write). Add a CORS rule allowing `PUT` and `GET` from the frontend origin with `Content-Type`. Set the five `S3_*` vars (endpoint looks like `https://s3.us-west-004.backblazeb2.com`).
-7. **GitHub Actions**: add secrets; `daily-jobs.yml` (02:30 UTC) calls `/api/jobs/daily` with retries; `backup.yml` weekly `pg_dump` to a private B2 bucket; `ci.yml` runs all checks.
+7. **GitHub Actions**: add secrets; `daily-jobs.yml` (02:30 UTC) calls `/api/jobs/daily` with retries; `ci.yml` runs all checks.
 ## Migrations
 `prisma migrate deploy` runs on every API start. Never edit applied migrations; add new ones. Destructive changes need explicit approval.
 ## Backup & restore
-- Backup: `DATABASE_URL=… ./scripts/backup.sh` (custom-format dump).
+- **Scheduled backup (inside Railway, private network):** a cron service built from `backup/Dockerfile` runs `backup/run-backup.sh` weekly (`0 3 * * 0`). It dumps Postgres over `postgres.railway.internal`, checks the dump, uploads it to a Railway Bucket under `db/`, and keeps the newest 12. Variables on that service: `DATABASE_URL` (reference the Postgres private URL), `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, optional `S3_REGION`, `BACKUP_KEEP`. No public database address is needed.
+- Manual backup: `DATABASE_URL=… ./scripts/backup.sh` (custom-format dump).
 - Restore test (run before launch and quarterly): `SOURCE_URL=… SCRATCH_ADMIN_URL=postgresql://user@host/postgres ./scripts/restore-test.sh` — restores to a scratch DB, compares row counts, confirms the append-only trigger survived. Verified locally on this build.
 - Real restore: `pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" backup.dump`.
-- Also enable Railway's own Postgres backups if the plan offers them.
+- Railway's built-in Postgres backups need a paid plan, so the cron service above is the backup.

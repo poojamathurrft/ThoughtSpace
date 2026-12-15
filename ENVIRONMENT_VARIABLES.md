@@ -16,4 +16,4 @@
 ## Frontend
 `VITE_API_URL` — API origin (empty when proxied). No secrets.
 ## GitHub Actions secrets
-`API_URL`, `CRON_SECRET`, `BACKUP_DATABASE_URL`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BACKUP_BUCKET`.
+`API_URL`, `CRON_SECRET` (daily jobs only). Backups no longer use GitHub; see DEPLOYMENT.md for the backup cron service variables.
