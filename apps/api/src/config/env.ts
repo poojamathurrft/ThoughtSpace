@@ -13,7 +13,8 @@ const schema = z.object({
   CRON_SECRET: z.string().min(16).optional(),
   RESEND_API_KEY: z.string().optional(),
   BREVO_API_KEY: z.string().optional(),
-  S3_ENDPOINT: z.string().url().optional(),
+  // tolerate a missing https:// or an empty value, which would otherwise stop the whole API from booting
+  S3_ENDPOINT: z.preprocess((v) => { const t = typeof v === 'string' ? v.trim() : v; if (!t) return undefined; return typeof t === 'string' && !/^https?:\/\//i.test(t) ? `https://${t}` : t; }, z.string().url().optional()),
   S3_REGION: z.string().default('us-west-004'),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
