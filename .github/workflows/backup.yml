@@ -8,13 +8,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y postgresql-client-16 >/dev/null || sudo apt-get install -y postgresql-client
-      - run: DATABASE_URL="${{ secrets.BACKUP_DATABASE_URL }}" ./scripts/backup.sh backup.dump
+      - name: Dump database
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ]; then echo "::error::Secret BACKUP_DATABASE_URL is empty or missing."; exit 1; fi
+          DATABASE_URL="$BACKUP_DATABASE_URL" ./scripts/backup.sh backup.dump
       - name: Upload to Backblaze B2 (private bucket)
         env:
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-          AWS_DEFAULT_REGION: us-west-004
           AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
-        run: aws s3 cp backup.dump "s3://${{ secrets.S3_BACKUP_BUCKET }}/db/$(date -u +%F).dump" --endpoint-url "${{ secrets.S3_ENDPOINT }}"
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_BACKUP_BUCKET: ${{ secrets.S3_BACKUP_BUCKET }}
+        run: |
+          endpoint="$(printf '%s' "$S3_ENDPOINT" | tr -d '[:space:]')"; endpoint="${endpoint%/}"
+          if [ -z "$endpoint" ] || [ -z "$S3_BACKUP_BUCKET" ]; then echo "::error::Secrets S3_ENDPOINT and S3_BACKUP_BUCKET must be set."; exit 1; fi
+          case "$endpoint" in http://*|https://*) ;; *) endpoint="https://$endpoint" ;; esac
+          # Backblaze endpoints look like https://s3.<region>.backblazeb2.com
+          region="$(printf '%s' "$endpoint" | sed -n 's#^https\?://s3\.\([^.]*\)\.backblazeb2\.com.*#\1#p')"
+          export AWS_DEFAULT_REGION="${region:-us-west-004}"
+          aws s3 cp backup.dump "s3://$S3_BACKUP_BUCKET/db/$(date -u +%F).dump" --endpoint-url "$endpoint"
