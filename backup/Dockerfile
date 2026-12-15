@@ -4,7 +4,7 @@ FROM postgres:18
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3-pip ca-certificates \
  && pip install --break-system-packages --no-cache-dir awscli \
- && apt-get purge -y python3-pip && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/*
 COPY run-backup.sh /run-backup.sh
 RUN chmod +x /run-backup.sh
 ENTRYPOINT []
